@@ -321,8 +321,10 @@ std::unique_ptr<ast::Expr> negateContractExpression(const ast::Expr& expression)
 
 struct ContractComparison {
     std::string subject;
+    const ast::Expr* subjectExpression{nullptr};
     std::string operation;
     long long value{0};
+    long long offset{0};
 };
 
 bool contractInteger(const ast::Expr& expression, long long& value,
@@ -344,26 +346,28 @@ bool contractAffine(
     const ast::Expr& expression,
     std::string& subject,
     long long& offset,
+    const ast::Expr*& subjectExpression,
     const std::unordered_map<std::string, const ast::Expr*>& substitutions
 ) {
     using K = ast::Expr::Kind;
     if (expression.kind == K::Identifier) {
         const auto found = substitutions.find(expression.value);
         if (found != substitutions.end() && found->second)
-            return contractAffine(*found->second, subject, offset, {});
+            return contractAffine(*found->second, subject, offset, subjectExpression, {});
         subject = contractExpressionKey(expression, substitutions);
+        subjectExpression = &expression;
         offset = 0;
         return true;
     }
     if (expression.kind == K::Group && expression.left)
-        return contractAffine(*expression.left, subject, offset, substitutions);
+        return contractAffine(*expression.left, subject, offset, subjectExpression, substitutions);
     if (expression.kind != K::Binary || !expression.left || !expression.right ||
         (expression.value != "+" && expression.value != "-")) return false;
 
     std::string base;
     long long baseOffset = 0;
     long long constant = 0;
-    if (contractAffine(*expression.left, base, baseOffset, substitutions) &&
+    if (contractAffine(*expression.left, base, baseOffset, subjectExpression, substitutions) &&
         contractInteger(*expression.right, constant, substitutions)) {
         if (expression.value == "+") {
             if ((constant > 0 && baseOffset > std::numeric_limits<long long>::max() - constant) ||
@@ -381,7 +385,7 @@ bool contractAffine(
     }
     if (expression.value == "+" &&
         contractInteger(*expression.left, constant, substitutions) &&
-        contractAffine(*expression.right, base, baseOffset, substitutions)) {
+        contractAffine(*expression.right, base, baseOffset, subjectExpression, substitutions)) {
         if ((constant > 0 && baseOffset > std::numeric_limits<long long>::max() - constant) ||
             (constant < 0 && baseOffset < std::numeric_limits<long long>::min() - constant))
             return false;
@@ -417,23 +421,28 @@ bool contractComparison(const ast::Expr& expression, ContractComparison& result,
     long long constant = 0;
     std::string subject;
     long long offset = 0;
-    if (contractAffine(*expression.left, subject, offset, substitutions) &&
+    const ast::Expr* subjectExpression = nullptr;
+    if (contractAffine(*expression.left, subject, offset, subjectExpression, substitutions) &&
         contractInteger(*expression.right, constant, substitutions)) {
         if ((offset > 0 && constant < std::numeric_limits<long long>::min() + offset) ||
             (offset < 0 && constant > std::numeric_limits<long long>::max() + offset))
             return false;
         result.subject = std::move(subject);
+        result.subjectExpression = subjectExpression;
         result.operation = op;
         result.value = constant - offset;
+        result.offset = offset;
         return true;
     }
     if (contractInteger(*expression.left, constant, substitutions) &&
-        contractAffine(*expression.right, subject, offset, substitutions)) {
+        contractAffine(*expression.right, subject, offset, subjectExpression, substitutions)) {
         if ((offset > 0 && constant < std::numeric_limits<long long>::min() + offset) ||
             (offset < 0 && constant > std::numeric_limits<long long>::max() + offset))
             return false;
         result.subject = std::move(subject);
+        result.subjectExpression = subjectExpression;
         result.value = constant - offset;
+        result.offset = offset;
         if (op == ">") result.operation = "<";
         else if (op == ">=") result.operation = "<=";
         else if (op == "<") result.operation = ">";
