@@ -54,6 +54,14 @@ $configureArgs = @(
     "-DCMAKE_BUILD_TYPE=$Configuration"
 )
 
+if ($env:SWAN_VCPKG_TOOLCHAIN) {
+    if (-not (Test-Path $env:SWAN_VCPKG_TOOLCHAIN)) {
+        throw "vcpkg CMake toolchain does not exist: $env:SWAN_VCPKG_TOOLCHAIN"
+    }
+    $configureArgs += "-DCMAKE_TOOLCHAIN_FILE=$env:SWAN_VCPKG_TOOLCHAIN"
+    $configureArgs += '-DVCPKG_TARGET_TRIPLET=x64-windows-static'
+}
+
 if ($Sanitizers) {
     $configureArgs += '-DSWAN_ENABLE_RUNTIME_SANITIZERS=ON'
 }
