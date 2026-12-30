@@ -144,7 +144,7 @@ struct alignas(std::max_align_t) ObjectHeader {
 // a valid constant initializer and remains safe for concurrent registry access.
 class RegistryMutex {
 public:
-    RegistryMutex() noexcept : flag_(ATOMIC_FLAG_INIT) {}
+    RegistryMutex() noexcept = default;
     RegistryMutex(const RegistryMutex&) = delete;
     RegistryMutex& operator=(const RegistryMutex&) = delete;
 
@@ -158,7 +158,7 @@ public:
     }
 
 private:
-    std::atomic_flag flag_;
+    std::atomic_flag flag_ = ATOMIC_FLAG_INIT;
 };
 
 struct AllocationShard {
