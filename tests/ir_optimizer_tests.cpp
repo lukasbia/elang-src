@@ -1,4 +1,4 @@
-#include "elang/ir/Optimizer.hpp"
+#include "swan/ir/Optimizer.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -6,7 +6,7 @@
 #include <utility>
 #include <vector>
 
-using namespace elang::ir;
+using namespace swan::ir;
 
 static Instruction makeConstant(ValueId result, const std::string& value) {
     Instruction instruction;

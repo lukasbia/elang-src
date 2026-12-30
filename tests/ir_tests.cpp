@@ -1,29 +1,29 @@
-#include "elang/Lexer.hpp"
-#include "elang/ir/IR.hpp"
-#include "elang/parser/Parser.hpp"
-#include "elang/semantic/SemanticAnalyzer.hpp"
+#include "swan/Lexer.hpp"
+#include "swan/ir/IR.hpp"
+#include "swan/parser/Parser.hpp"
+#include "swan/semantic/SemanticAnalyzer.hpp"
 
 #include <cassert>
 #include <string>
 #include <utility>
 
 struct FrontendResult {
-    elang::ast::Program program;
-    elang::semantic::AnalysisResult semantic;
+    swan::ast::Program program;
+    swan::semantic::AnalysisResult semantic;
 };
 
 static FrontendResult buildFrontend(const std::string& source) {
-    elang::Lexer lexer(source, "ir-test.bac");
+    swan::Lexer lexer(source, "ir-test.bac");
     auto lexed = lexer.tokenize();
 
     assert(lexed.ok());
 
-    elang::parser::Parser parser(std::move(lexed.tokens));
+    swan::parser::Parser parser(std::move(lexed.tokens));
     auto parsed = parser.parse();
 
     assert(parsed.ok());
 
-    elang::semantic::SemanticAnalyzer analyzer;
+    swan::semantic::SemanticAnalyzer analyzer;
     auto semantic = analyzer.analyze(parsed);
 
     return {
@@ -46,13 +46,13 @@ int main() {
 
     assert(program.semantic.ok());
 
-    elang::ir::IRGenerator generator;
+    swan::ir::IRGenerator generator;
     auto generated = generator.generate(program.program, program.semantic);
 
     assert(generated.ok());
     assert(generated.module.functions.size() == 2);
     assert(generated.module.functions.front().name == "add");
-    assert(generated.module.functions.front().symbol != elang::ir::InvalidSymbol);
+    assert(generated.module.functions.front().symbol != swan::ir::InvalidSymbol);
     assert(generated.module.functions.front().parameters.size() == 2);
     assert(!generated.module.symbols.empty());
 
@@ -101,17 +101,17 @@ int main() {
         for (const auto& block : function.blocks) {
             for (const auto& instruction : block.instructions) {
                 sawArrayConstruction |= instruction.opcode ==
-                    elang::ir::Opcode::ArrayConstruct;
+                    swan::ir::Opcode::ArrayConstruct;
                 sawIndexedRead |= instruction.opcode ==
-                    elang::ir::Opcode::GetIndex;
+                    swan::ir::Opcode::GetIndex;
                 sawIndexedWrite |= instruction.opcode ==
-                    elang::ir::Opcode::SetIndex;
+                    swan::ir::Opcode::SetIndex;
                 sawIteratorBegin |= instruction.opcode ==
-                    elang::ir::Opcode::IteratorBegin;
+                    swan::ir::Opcode::IteratorBegin;
                 sawIteratorHasNext |= instruction.opcode ==
-                    elang::ir::Opcode::IteratorHasNext;
+                    swan::ir::Opcode::IteratorHasNext;
                 sawIteratorNext |= instruction.opcode ==
-                    elang::ir::Opcode::IteratorNext;
+                    swan::ir::Opcode::IteratorNext;
             }
         }
     }
@@ -142,7 +142,7 @@ int main() {
         for (const auto& block : function.blocks) {
             for (const auto& instruction : block.instructions) {
                 sawDynamicIndirectCall |= instruction.opcode ==
-                    elang::ir::Opcode::IndirectCall;
+                    swan::ir::Opcode::IndirectCall;
             }
         }
     }
@@ -165,13 +165,13 @@ int main() {
     bool sawAsyncFunctionType = false;
     for (const auto& function : asyncAwaitIR.module.functions) {
         sawAsyncFunctionType |= function.name == "compute" &&
-            function.returnType.kind == elang::ir::TypeKind::Task;
+            function.returnType.kind == swan::ir::TypeKind::Task;
         for (const auto& block : function.blocks) {
             for (const auto& instruction : block.instructions) {
                 sawTaskConstruction |= instruction.opcode ==
-                    elang::ir::Opcode::TaskConstruct;
+                    swan::ir::Opcode::TaskConstruct;
                 sawTaskExtraction |= instruction.opcode ==
-                    elang::ir::Opcode::TaskGet;
+                    swan::ir::Opcode::TaskGet;
             }
         }
     }
@@ -204,11 +204,11 @@ int main() {
         for (const auto& block : function.blocks) {
             for (const auto& instruction : block.instructions) {
                 sawClosureReference |= instruction.opcode ==
-                    elang::ir::Opcode::FunctionReference;
+                    swan::ir::Opcode::FunctionReference;
                 sawClosureIndirectCall |= instruction.opcode ==
-                    elang::ir::Opcode::IndirectCall;
-                sawCapturedLoad |= instruction.opcode == elang::ir::Opcode::Load &&
-                    instruction.symbol != elang::ir::InvalidSymbol;
+                    swan::ir::Opcode::IndirectCall;
+                sawCapturedLoad |= instruction.opcode == swan::ir::Opcode::Load &&
+                    instruction.symbol != swan::ir::InvalidSymbol;
             }
         }
     }
@@ -243,7 +243,7 @@ int main() {
         for (const auto& block : function.blocks) {
             for (const auto& instruction : block.instructions) {
                 sawPayloadConstruction |= instruction.opcode ==
-                    elang::ir::Opcode::EnumConstruct;
+                    swan::ir::Opcode::EnumConstruct;
             }
         }
     }
@@ -294,15 +294,15 @@ int main() {
     for (const auto& function : enumAndStringIR.module.functions) {
         for (const auto& block : function.blocks) {
             for (const auto& instruction : block.instructions) {
-                if (instruction.opcode == elang::ir::Opcode::Constant &&
-                    instruction.type.kind == elang::ir::TypeKind::Enum &&
+                if (instruction.opcode == swan::ir::Opcode::Constant &&
+                    instruction.type.kind == swan::ir::TypeKind::Enum &&
                     instruction.text == "1") {
                     sawEnumVariant = true;
                 }
 
-                if (instruction.opcode == elang::ir::Opcode::Binary &&
+                if (instruction.opcode == swan::ir::Opcode::Binary &&
                     instruction.text == "+" &&
-                    instruction.type.kind == elang::ir::TypeKind::String) {
+                    instruction.type.kind == swan::ir::TypeKind::String) {
                     sawStringConcatenation = true;
                 }
             }
@@ -337,26 +337,26 @@ int main() {
 
     assert(verifierIR.ok());
 
-    elang::ir::Verifier verifier;
+    swan::ir::Verifier verifier;
     const auto verifierDiagnostics = verifier.verify(verifierIR.module);
 
     assert(verifierDiagnostics.empty());
 
-    elang::ir::Module malformedModule;
-    elang::ir::Function malformedFunction;
+    swan::ir::Module malformedModule;
+    swan::ir::Function malformedFunction;
     malformedFunction.name = "malformed";
-    elang::ir::BasicBlock malformedBlock;
+    swan::ir::BasicBlock malformedBlock;
     malformedBlock.id = 1;
     malformedBlock.name = "entry";
 
-    elang::ir::Instruction malformedLoad;
-    malformedLoad.opcode = elang::ir::Opcode::Load;
+    swan::ir::Instruction malformedLoad;
+    malformedLoad.opcode = swan::ir::Opcode::Load;
     malformedLoad.result = 1;
     malformedLoad.operands = {999};
     malformedBlock.instructions.push_back(malformedLoad);
 
-    elang::ir::Terminator malformedReturn;
-    malformedReturn.kind = elang::ir::Terminator::Kind::Return;
+    swan::ir::Terminator malformedReturn;
+    malformedReturn.kind = swan::ir::Terminator::Kind::Return;
     malformedReturn.value = 999;
     malformedBlock.terminator = malformedReturn;
     malformedFunction.blocks.push_back(malformedBlock);
@@ -365,10 +365,10 @@ int main() {
     const auto malformedDiagnostics = verifier.verify(malformedModule);
     assert(malformedDiagnostics.size() >= 2);
 
-    elang::ir::Module unterminatedModule;
-    elang::ir::Function unterminatedFunction;
+    swan::ir::Module unterminatedModule;
+    swan::ir::Function unterminatedFunction;
     unterminatedFunction.name = "unterminated";
-    elang::ir::BasicBlock unterminatedBlock;
+    swan::ir::BasicBlock unterminatedBlock;
     unterminatedBlock.id = 1;
     unterminatedBlock.name = "entry";
     unterminatedFunction.blocks.push_back(unterminatedBlock);
@@ -377,23 +377,23 @@ int main() {
     const auto unterminatedDiagnostics = verifier.verify(unterminatedModule);
     assert(!unterminatedDiagnostics.empty());
 
-    elang::ir::Module duplicateSymbolModule;
-    elang::ir::Function firstFunction;
+    swan::ir::Module duplicateSymbolModule;
+    swan::ir::Function firstFunction;
     firstFunction.name = "first";
     firstFunction.symbol = 42;
-    elang::ir::BasicBlock firstEntry;
+    swan::ir::BasicBlock firstEntry;
     firstEntry.id = 1;
     firstEntry.name = "entry";
-    firstEntry.terminator.kind = elang::ir::Terminator::Kind::Return;
+    firstEntry.terminator.kind = swan::ir::Terminator::Kind::Return;
     firstFunction.blocks.push_back(firstEntry);
 
-    elang::ir::Function secondFunction;
+    swan::ir::Function secondFunction;
     secondFunction.name = "second";
     secondFunction.symbol = 42;
-    elang::ir::BasicBlock secondEntry;
+    swan::ir::BasicBlock secondEntry;
     secondEntry.id = 1;
     secondEntry.name = "entry";
-    secondEntry.terminator.kind = elang::ir::Terminator::Kind::Return;
+    secondEntry.terminator.kind = swan::ir::Terminator::Kind::Return;
     secondFunction.blocks.push_back(secondEntry);
 
     duplicateSymbolModule.functions.push_back(firstFunction);
@@ -402,29 +402,29 @@ int main() {
     const auto duplicateSymbolDiagnostics = verifier.verify(duplicateSymbolModule);
     assert(!duplicateSymbolDiagnostics.empty());
 
-    elang::ir::Module useBeforeDefinitionModule;
-    elang::ir::Function useBeforeDefinitionFunction;
+    swan::ir::Module useBeforeDefinitionModule;
+    swan::ir::Function useBeforeDefinitionFunction;
     useBeforeDefinitionFunction.name = "use_before_definition";
-    elang::ir::BasicBlock useBeforeDefinitionBlock;
+    swan::ir::BasicBlock useBeforeDefinitionBlock;
     useBeforeDefinitionBlock.id = 1;
     useBeforeDefinitionBlock.name = "entry";
 
-    elang::ir::Instruction earlyUse;
-    earlyUse.opcode = elang::ir::Opcode::Unary;
+    swan::ir::Instruction earlyUse;
+    earlyUse.opcode = swan::ir::Opcode::Unary;
     earlyUse.result = 1;
     earlyUse.operands = {2};
     earlyUse.text = "-";
     useBeforeDefinitionBlock.instructions.push_back(earlyUse);
 
-    elang::ir::Instruction lateDefinition;
-    lateDefinition.opcode = elang::ir::Opcode::Constant;
+    swan::ir::Instruction lateDefinition;
+    lateDefinition.opcode = swan::ir::Opcode::Constant;
     lateDefinition.result = 2;
-    lateDefinition.type = {elang::ir::TypeKind::Int, "i64"};
+    lateDefinition.type = {swan::ir::TypeKind::Int, "i64"};
     lateDefinition.text = "1";
     useBeforeDefinitionBlock.instructions.push_back(lateDefinition);
 
-    elang::ir::Terminator useBeforeDefinitionReturn;
-    useBeforeDefinitionReturn.kind = elang::ir::Terminator::Kind::Return;
+    swan::ir::Terminator useBeforeDefinitionReturn;
+    useBeforeDefinitionReturn.kind = swan::ir::Terminator::Kind::Return;
     useBeforeDefinitionBlock.terminator = useBeforeDefinitionReturn;
     useBeforeDefinitionFunction.blocks.push_back(useBeforeDefinitionBlock);
     useBeforeDefinitionModule.functions.push_back(useBeforeDefinitionFunction);
@@ -433,52 +433,52 @@ int main() {
         verifier.verify(useBeforeDefinitionModule);
     assert(!useBeforeDefinitionDiagnostics.empty());
 
-    elang::ir::Module nonDominatingDefinitionModule;
-    elang::ir::Function nonDominatingDefinitionFunction;
+    swan::ir::Module nonDominatingDefinitionModule;
+    swan::ir::Function nonDominatingDefinitionFunction;
     nonDominatingDefinitionFunction.name = "non_dominating_definition";
 
-    elang::ir::BasicBlock dominanceEntry;
+    swan::ir::BasicBlock dominanceEntry;
     dominanceEntry.id = 1;
     dominanceEntry.name = "entry";
 
-    elang::ir::Instruction branchCondition;
-    branchCondition.opcode = elang::ir::Opcode::Constant;
+    swan::ir::Instruction branchCondition;
+    branchCondition.opcode = swan::ir::Opcode::Constant;
     branchCondition.result = 1;
-    branchCondition.type = {elang::ir::TypeKind::Bool, "bool"};
+    branchCondition.type = {swan::ir::TypeKind::Bool, "bool"};
     branchCondition.text = "true";
     dominanceEntry.instructions.push_back(branchCondition);
 
-    elang::ir::Terminator split;
-    split.kind = elang::ir::Terminator::Kind::ConditionalBranch;
+    swan::ir::Terminator split;
+    split.kind = swan::ir::Terminator::Kind::ConditionalBranch;
     split.condition = 1;
     split.first = 2;
     split.second = 3;
     dominanceEntry.terminator = split;
 
-    elang::ir::BasicBlock definingBranch;
+    swan::ir::BasicBlock definingBranch;
     definingBranch.id = 2;
     definingBranch.name = "defining";
-    elang::ir::Instruction branchLocalValue;
-    branchLocalValue.opcode = elang::ir::Opcode::Constant;
+    swan::ir::Instruction branchLocalValue;
+    branchLocalValue.opcode = swan::ir::Opcode::Constant;
     branchLocalValue.result = 2;
-    branchLocalValue.type = {elang::ir::TypeKind::Int, "i64"};
+    branchLocalValue.type = {swan::ir::TypeKind::Int, "i64"};
     branchLocalValue.text = "42";
     definingBranch.instructions.push_back(branchLocalValue);
-    elang::ir::Terminator definingReturn;
-    definingReturn.kind = elang::ir::Terminator::Kind::Return;
+    swan::ir::Terminator definingReturn;
+    definingReturn.kind = swan::ir::Terminator::Kind::Return;
     definingBranch.terminator = definingReturn;
 
-    elang::ir::BasicBlock usingBranch;
+    swan::ir::BasicBlock usingBranch;
     usingBranch.id = 3;
     usingBranch.name = "using";
-    elang::ir::Instruction invalidCrossBlockUse;
-    invalidCrossBlockUse.opcode = elang::ir::Opcode::Unary;
+    swan::ir::Instruction invalidCrossBlockUse;
+    invalidCrossBlockUse.opcode = swan::ir::Opcode::Unary;
     invalidCrossBlockUse.result = 3;
     invalidCrossBlockUse.operands = {2};
     invalidCrossBlockUse.text = "-";
     usingBranch.instructions.push_back(invalidCrossBlockUse);
-    elang::ir::Terminator usingReturn;
-    usingReturn.kind = elang::ir::Terminator::Kind::Return;
+    swan::ir::Terminator usingReturn;
+    usingReturn.kind = swan::ir::Terminator::Kind::Return;
     usingBranch.terminator = usingReturn;
 
     nonDominatingDefinitionFunction.blocks.push_back(dominanceEntry);
@@ -492,17 +492,17 @@ int main() {
         verifier.verify(nonDominatingDefinitionModule);
     assert(!nonDominatingDiagnostics.empty());
 
-    elang::ir::Module invalidExternalModule;
-    elang::ir::Function invalidExternalFunction;
+    swan::ir::Module invalidExternalModule;
+    swan::ir::Function invalidExternalFunction;
     invalidExternalFunction.name = "external_duplicate_parameters";
     invalidExternalFunction.external = true;
 
-    elang::ir::Parameter firstExternalParameter;
+    swan::ir::Parameter firstExternalParameter;
     firstExternalParameter.value = 1;
     firstExternalParameter.symbol = 100;
     firstExternalParameter.name = "first";
 
-    elang::ir::Parameter secondExternalParameter;
+    swan::ir::Parameter secondExternalParameter;
     secondExternalParameter.value = 1;
     secondExternalParameter.symbol = 101;
     secondExternalParameter.name = "second";
@@ -515,23 +515,23 @@ int main() {
         verifier.verify(invalidExternalModule);
     assert(!invalidExternalDiagnostics.empty());
 
-    elang::ir::Module invalidInstructionModule;
-    elang::ir::Function invalidInstructionFunction;
+    swan::ir::Module invalidInstructionModule;
+    swan::ir::Function invalidInstructionFunction;
     invalidInstructionFunction.name = "invalid_instruction_result";
 
-    elang::ir::BasicBlock invalidInstructionEntry;
+    swan::ir::BasicBlock invalidInstructionEntry;
     invalidInstructionEntry.id = 1;
     invalidInstructionEntry.name = "entry";
 
-    elang::ir::Instruction invalidStore;
-    invalidStore.opcode = elang::ir::Opcode::Store;
+    swan::ir::Instruction invalidStore;
+    invalidStore.opcode = swan::ir::Opcode::Store;
     invalidStore.result = 1;
     invalidStore.operands = {2, 3};
-    invalidStore.type = {elang::ir::TypeKind::Void, "void"};
+    invalidStore.type = {swan::ir::TypeKind::Void, "void"};
     invalidInstructionEntry.instructions.push_back(invalidStore);
 
-    elang::ir::Terminator invalidInstructionReturn;
-    invalidInstructionReturn.kind = elang::ir::Terminator::Kind::Return;
+    swan::ir::Terminator invalidInstructionReturn;
+    invalidInstructionReturn.kind = swan::ir::Terminator::Kind::Return;
     invalidInstructionEntry.terminator = invalidInstructionReturn;
     invalidInstructionFunction.blocks.push_back(invalidInstructionEntry);
     invalidInstructionModule.functions.push_back(invalidInstructionFunction);
@@ -540,25 +540,25 @@ int main() {
         verifier.verify(invalidInstructionModule);
     assert(!invalidInstructionDiagnostics.empty());
 
-    elang::ir::Module malformedTerminatorModule;
-    elang::ir::Function malformedTerminatorFunction;
+    swan::ir::Module malformedTerminatorModule;
+    swan::ir::Function malformedTerminatorFunction;
     malformedTerminatorFunction.name = "malformed_terminator";
 
-    elang::ir::BasicBlock malformedTerminatorEntry;
+    swan::ir::BasicBlock malformedTerminatorEntry;
     malformedTerminatorEntry.id = 1;
     malformedTerminatorEntry.name = "entry";
 
-    elang::ir::Terminator malformedBranch;
-    malformedBranch.kind = elang::ir::Terminator::Kind::Branch;
+    swan::ir::Terminator malformedBranch;
+    malformedBranch.kind = swan::ir::Terminator::Kind::Branch;
     malformedBranch.first = 2;
     malformedBranch.second = 3;
     malformedTerminatorEntry.terminator = malformedBranch;
 
-    elang::ir::BasicBlock malformedTerminatorTarget;
+    swan::ir::BasicBlock malformedTerminatorTarget;
     malformedTerminatorTarget.id = 2;
     malformedTerminatorTarget.name = "target";
     malformedTerminatorTarget.terminator.kind =
-        elang::ir::Terminator::Kind::Return;
+        swan::ir::Terminator::Kind::Return;
 
     malformedTerminatorFunction.blocks.push_back(malformedTerminatorEntry);
     malformedTerminatorFunction.blocks.push_back(malformedTerminatorTarget);
@@ -586,7 +586,7 @@ int main() {
     for (const auto& function : compoundAssignmentIR.module.functions) {
         for (const auto& block : function.blocks) {
             for (const auto& instruction : block.instructions) {
-                if (instruction.opcode != elang::ir::Opcode::Binary) continue;
+                if (instruction.opcode != swan::ir::Opcode::Binary) continue;
                 sawCompoundAdd |= instruction.text == "+";
                 sawCompoundSubtract |= instruction.text == "-";
             }
