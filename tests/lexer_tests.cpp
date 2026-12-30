@@ -1,11 +1,11 @@
-#include "elang/Lexer.hpp"
+#include "swan/Lexer.hpp"
 
 #include <cstdlib>
 #include <iostream>
 #include <string>
 #include <vector>
 
-using elang::TokenKind;
+using swan::TokenKind;
 
 static void require(bool condition, int line) {
     if (!condition) {
@@ -15,14 +15,14 @@ static void require(bool condition, int line) {
 }
 #define CHECK(condition) require((condition), __LINE__)
 
-static std::vector<TokenKind> kinds(const elang::LexResult& result) {
+static std::vector<TokenKind> kinds(const swan::LexResult& result) {
     std::vector<TokenKind> resultKinds;
     for (const auto& token : result.tokens) resultKinds.push_back(token.kind);
     return resultKinds;
 }
 
 static void testSwanKeywords() {
-    elang::Lexer lexer(
+    swan::Lexer lexer(
         "fn return async await let var const struct enum root class if else "
         "match case guard for while in break continue as is upto true false "
         "none pass try init deinit null throw rethrow catch then alloc public "
@@ -49,11 +49,11 @@ static void testSwanKeywords() {
 }
 
 static void testThreadFunctionKeywordBoundaries() {
-    elang::Lexer lexer("fn-thread thread_fn fn-threaded\n");
+    swan::Lexer lexer("fn-thread thread_fn fn-threaded\n");
     const auto result = lexer.tokenize();
     CHECK(result.ok());
 
-    std::vector<const elang::Token*> tokens;
+    std::vector<const swan::Token*> tokens;
     for (const auto& token : result.tokens) {
         if (token.kind != TokenKind::Newline && token.kind != TokenKind::EndOfFile)
             tokens.push_back(&token);
@@ -68,7 +68,7 @@ static void testThreadFunctionKeywordBoundaries() {
 }
 
 static void testIndentationAndNewlines() {
-    elang::Lexer lexer(
+    swan::Lexer lexer(
         "fn main()\n"
         "    let count int = 1\n"
         "    if count > 0\n"
@@ -88,7 +88,7 @@ static void testIndentationAndNewlines() {
 }
 
 static void testWhitespaceTypeAnnotationsAndOperators() {
-    elang::Lexer lexer(
+    swan::Lexer lexer(
         "let age int = 13\n"
         "fn add(a int, b int) -> int\n"
         "    return a + b * 2\n"
@@ -110,7 +110,7 @@ static void testWhitespaceTypeAnnotationsAndOperators() {
 }
 
 static void testFalseAliasesAndNull() {
-    elang::Lexer lexer("true false none ? null\n");
+    swan::Lexer lexer("true false none ? null\n");
     const auto result = lexer.tokenize();
     CHECK(result.ok());
     const auto tokens = kinds(result);
@@ -122,19 +122,19 @@ static void testFalseAliasesAndNull() {
 }
 
 static void testColonAndBracesAreRejected() {
-    elang::Lexer colon("fn: main()");
+    swan::Lexer colon("fn: main()");
     const auto colonResult = colon.tokenize();
     CHECK(!colonResult.ok());
     CHECK(!colonResult.errors.empty());
 
-    elang::Lexer braces("fn main() { }");
+    swan::Lexer braces("fn main() { }");
     const auto braceResult = braces.tokenize();
     CHECK(!braceResult.ok());
     CHECK(braceResult.errors.size() == 2);
 }
 
 static void testArraysAndNestedCalls() {
-    elang::Lexer lexer("let values = [1, [2, 3], item[0]]\n");
+    swan::Lexer lexer("let values = [1, [2, 3], item[0]]\n");
     const auto result = lexer.tokenize();
     CHECK(result.ok());
     std::size_t leftBrackets = 0;
@@ -147,23 +147,23 @@ static void testArraysAndNestedCalls() {
 }
 
 static void testMalformedInputAndUtf8() {
-    elang::Lexer number("let value = 1__2\n");
+    swan::Lexer number("let value = 1__2\n");
     CHECK(!number.tokenize().ok());
 
     std::string invalid = "let value = ";
     invalid.push_back(static_cast<char>(0xC3));
-    elang::Lexer utf8(invalid);
+    swan::Lexer utf8(invalid);
     CHECK(!utf8.tokenize().ok());
 }
 
 static void testEmptyAndFinalDedent() {
-    elang::Lexer empty("");
+    swan::Lexer empty("");
     const auto emptyResult = empty.tokenize();
     CHECK(emptyResult.ok());
     CHECK(emptyResult.tokens.size() == 1);
     CHECK(emptyResult.tokens.front().kind == TokenKind::EndOfFile);
 
-    elang::Lexer nested("if true\n    if true\n        pass");
+    swan::Lexer nested("if true\n    if true\n        pass");
     const auto nestedResult = nested.tokenize();
     CHECK(nestedResult.ok());
     CHECK(nestedResult.tokens.back().kind == TokenKind::EndOfFile);
@@ -171,7 +171,7 @@ static void testEmptyAndFinalDedent() {
 }
 
 static void testUnterminatedMultilineBlockCommentTokenOrder() {
-    elang::Lexer lexer("|/*\n");
+    swan::Lexer lexer("|/*\n");
     const auto result = lexer.tokenize();
     CHECK(!result.ok());
     CHECK(!result.errors.empty());

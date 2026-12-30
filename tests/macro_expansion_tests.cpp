@@ -1,12 +1,12 @@
-#include "elang/semantic/MacroExpansion.hpp"
-#include "elang/Lexer.hpp"
-#include "elang/parser/Parser.hpp"
+#include "swan/semantic/MacroExpansion.hpp"
+#include "swan/Lexer.hpp"
+#include "swan/parser/Parser.hpp"
 
 #include <cassert>
 #include <string>
 
 int main() {
-    using namespace elang;
+    using namespace swan;
     const auto lex = [](const std::string& source) {
         Lexer lexer(source);
         auto result = lexer.tokenize();
