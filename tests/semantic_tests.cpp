@@ -1097,5 +1097,19 @@ int main() {
         "fn caller(value int) -> int requires value > 0\n"
         "    return bounded(value)\n");
     assert(!missingConjunctContract.ok());
+    auto whileBranchProvesCallRequirement = analyze(
+        "fn positive(value int) -> int requires value > 0 ensures result > 0\n"
+        "    return value\n"
+        "fn caller(value int) -> int\n"
+        "    while value > 0\n"
+        "        return positive(value)\n"
+        "    return 0\n");
+    assert(whileBranchProvesCallRequirement.ok());
+    auto whileBranchProvesPostcondition = analyze(
+        "fn positive(value int) -> int ensures result > 0\n"
+        "    while value > 0\n"
+        "        return value\n"
+        "    return 1\n");
+    assert(whileBranchProvesPostcondition.ok());
     return 0;
 }

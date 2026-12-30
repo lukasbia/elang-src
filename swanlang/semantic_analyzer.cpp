@@ -525,6 +525,13 @@ void collectContractReturnPaths(
             continue;
         }
         if (statement->kind == ast::Stmt::Kind::Function) continue;
+        if (statement->kind == ast::Stmt::Kind::While) {
+            auto loopAssumptions = assumptions;
+            if (statement->condition)
+                loopAssumptions.push_back(statement->condition.get());
+            collectContractReturnPaths(statement->body, loopAssumptions, ownedFacts, returns);
+            continue;
+        }
         if (statement->kind == ast::Stmt::Kind::If ||
             statement->kind == ast::Stmt::Kind::Guard) {
             auto trueAssumptions = assumptions;
@@ -2351,7 +2358,19 @@ void SemanticAnalyzer::analyzeStatement(const ast::Stmt& statement) {
                 report("While condition must be bool, got " + type, statement.condition->location);
         }
         ++loopDepth_;
-        analyzeBlock(statement.body);
+        {
+            const bool addLoopFact = statement.condition &&
+                stableContractAssumption(*statement.condition, model_);
+            if (addLoopFact) {
+                activeContractAssumptions_.push_back(contractExpressionKey(*statement.condition));
+                activeContractExpressionFacts_.push_back(statement.condition.get());
+            }
+            analyzeBlock(statement.body);
+            if (addLoopFact) {
+                activeContractAssumptions_.pop_back();
+                activeContractExpressionFacts_.pop_back();
+            }
+        }
         --loopDepth_;
         break;
     case K::Loop:
