@@ -32,6 +32,45 @@ jobs:
           clang++ --version
           ld.lld --version
           lld-link --version
+      - name: Locate LLVM development files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $roots = @('C:\\Program Files\\LLVM', 'C:\\Program Files (x86)\\LLVM', 'C:\\LLVM', "$env:USERPROFILE\\Downloads", 'C:\\vcpkg\\installed') | Where-Object { Test-Path $_ }
+          $header = $null
+          foreach ($root in $roots) {
+            $header = Get-ChildItem -Path $root -Filter Module.h -File -Recurse -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -match '[\\\\/]llvm[\\\\/]IR[\\\\/]Module\\.h        shell: pwsh
+        run: |
+          python -m pip install --user ninja
+          $pythonScripts = python -c "import sysconfig; print(sysconfig.get_path('scripts', 'nt_user'))"
+          $ninja = Join-Path $pythonScripts "ninja.exe"
+          if (-not (Test-Path $ninja)) { throw "Ninja installation did not produce $ninja." }
+          $pythonScripts | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Configure
+        run: >-
+          cmake -S . -B build-sil -G Ninja
+          -DCMAKE_C_COMPILER=clang
+          -DCMAKE_CXX_COMPILER=clang++
+          -DCMAKE_BUILD_TYPE=Release
+          -DLLVM_INCLUDE_DIR="$env:LLVM_INCLUDE_DIR"
+          -DLLVM_LIBRARY_DIR="$env:LLVM_LIBRARY_DIR"
+      - name: Build Swan SIL optimizer and tests
+        run: cmake --build build-sil --target swan_sil_optimizer_tests --parallel 2
+      - name: Run Swan SIL optimizer tests
+        run: ctest --test-dir build-sil -R '^swan_sil_optimizer_tests$' --output-on-failure
+ } |
+              Select-Object -First 1
+            if ($header) { break }
+          }
+          if (-not $header) { throw 'LLVM development headers (llvm/IR/Module.h) were not found.' }
+          $include = Split-Path (Split-Path (Split-Path $header.FullName -Parent) -Parent) -Parent
+          $lib = Get-ChildItem -Path (Split-Path $include -Parent) -Filter LLVMCore.lib -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $lib) { throw 'LLVMCore.lib was not found beside the LLVM headers.' }
+          $libDir = Split-Path $lib.FullName -Parent
+          if (-not (Test-Path (Join-Path $libDir 'LLVMSupport.lib'))) { throw 'LLVMSupport.lib was not found.' }
+          "LLVM_INCLUDE_DIR=$include" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "LLVM_LIBRARY_DIR=$libDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Install Ninja build tool
         shell: pwsh
         run: |
