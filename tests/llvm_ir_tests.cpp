@@ -365,8 +365,8 @@ int main() {
     assert(builtinGenerated.module->getFunction("main")->getReturnType()->isIntegerTy(32));
     auto* builtinLoweredMain = builtinGenerated.module->getFunction("main");
     assert(builtinLoweredMain->getEntryBlock().getName() == "e.runtime.entry");
-    assert(builtinLoweredMain->getEntryBlock().getTerminator()->getOpcode()
-           == llvm::Instruction::Br);
+    assert(llvm::isa<llvm::BranchInst>(
+        builtinLoweredMain->getEntryBlock().getTerminator()));
     bool builtinMainHasReturn = false;
     for (const auto& block : *builtinLoweredMain)
         builtinMainHasReturn |= llvm::isa<llvm::ReturnInst>(block.getTerminator());
