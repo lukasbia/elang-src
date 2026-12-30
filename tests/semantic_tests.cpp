@@ -1141,5 +1141,19 @@ auto shiftedAffineContract = analyze(
         "        return positive(value)\n"
         "    return 0\n");
     assert(groupedBranchProvesCallRequirement.ok());
+    auto branchBoundsProveAffinePostcondition = analyze(
+        "fn positive(value int) -> int ensures result + 1 > 1\n"
+        "    if value > 0 and value < 9223372036854775807\n"
+        "        return value\n"
+        "    return 0\n");
+    assert(branchBoundsProveAffinePostcondition.ok());
+    auto matchBoundProvesAffinePostcondition = analyze(
+        "fn positive(value int) -> int ensures result + 1 > 1\n"
+        "    match value\n"
+        "        case 1\n"
+        "            return value\n"
+        "        case _\n"
+        "            return 1\n");
+    assert(matchBoundProvesAffinePostcondition.ok());
     return 0;
 }
