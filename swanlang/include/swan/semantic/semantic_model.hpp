@@ -105,6 +105,8 @@ struct SemanticModel {
     std::unordered_map<const ast::Expr*, SymbolId> operatorResolutions;
     std::unordered_map<std::string, std::vector<SymbolId>> operatorOverloads;
     std::unordered_map<const ast::Stmt*, std::vector<SymbolId>> functionParameters;
+    // Function declaration ASTs are retained for Sema contract proof obligations.
+    std::unordered_map<SymbolId, const ast::Stmt*> functionDeclarations;
     std::unordered_map<const ast::Stmt*, std::vector<SymbolId>> aggregateMembers;
     std::unordered_map<SymbolId, AggregateInfo> aggregates;
     std::unordered_map<std::string, TraitDeclarationInfo> traits;

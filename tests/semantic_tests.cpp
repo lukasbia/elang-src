@@ -974,6 +974,27 @@ int main() {
         "fn positive(value int) -> int requires value > 0 ensures result > 0\n"
         "    return value\n");
     assert(validContracts.ok());
+    auto provenContract = analyze(
+        "fn positive(value int) -> int requires value > 0 ensures result > 0\\n"
+        "    return value\\n"
+        "fn caller(value int) -> int requires value > 0\\n"
+        "    return positive(value)\\n");
+    assert(provenContract.ok());
+    auto unprovenCallContract = analyze(
+        "fn positive(value int) -> int requires value > 0 ensures result > 0\\n"
+        "    return value\\n"
+        "fn caller(value int) -> int\\n"
+        "    return positive(value)\\n");
+    assert(!unprovenCallContract.ok());
+    auto unprovenPostcondition = analyze(
+        "fn invalid(value int) -> int ensures result > 0\\n"
+        "    return value\\n");
+    assert(!unprovenPostcondition.ok());
+    auto constantContract = analyze(
+        "fn always_positive() -> int requires 2 > 0 ensures result > 0\\n"
+        "    return 1\\n"
+        "let value int = always_positive()\\n");
+    assert(constantContract.ok());
     auto invalidPreconditionType = analyze(
         "fn invalid(value int) -> int requires value\n"
         "    return value\n");

@@ -192,6 +192,100 @@ bool blockAlwaysReturns(
     }
     return false;
 }
+
+std::string contractExpressionKey(
+    const ast::Expr& expression,
+    const std::unordered_map<std::string, const ast::Expr*>& substitutions = {}
+) {
+    using K = ast::Expr::Kind;
+    if (expression.kind == K::Identifier) {
+        const auto found = substitutions.find(expression.value);
+        if (found != substitutions.end() && found->second)
+            return contractExpressionKey(*found->second);
+        return "id(" + expression.value + ")";
+    }
+    if (expression.kind == K::Integer || expression.kind == K::Float ||
+        expression.kind == K::Boolean || expression.kind == K::String)
+        return expression.value;
+    if (expression.kind == K::Group && expression.left)
+        return contractExpressionKey(*expression.left, substitutions);
+    std::string key = "k" + std::to_string(static_cast<int>(expression.kind)) + "(" + expression.value;
+    if (expression.left) key += "," + contractExpressionKey(*expression.left, substitutions);
+    if (expression.right) key += "," + contractExpressionKey(*expression.right, substitutions);
+    for (const auto& argument : expression.arguments)
+        if (argument) key += "," + contractExpressionKey(*argument, substitutions);
+    return key + ")";
+}
+
+bool constantContractValue(const ast::Expr& expression, bool& value) {
+    using K = ast::Expr::Kind;
+    if (expression.kind == K::Boolean) {
+        value = expression.value == "true";
+        return true;
+    }
+    if (expression.kind == K::Group && expression.left)
+        return constantContractValue(*expression.left, value);
+    if (expression.kind == K::Unary && expression.left &&
+        (expression.value == "not" || expression.value == "!")) {
+        bool operand = false;
+        if (!constantContractValue(*expression.left, operand)) return false;
+        value = !operand;
+        return true;
+    }
+    if (expression.kind != K::Binary || !expression.left || !expression.right) return false;
+    auto integer = [](const ast::Expr& item, long long& result) {
+        if (item.kind != K::Integer) return false;
+        try { result = std::stoll(item.value); return true; }
+        catch (...) { return false; }
+    };
+    bool leftBool = false, rightBool = false;
+    if ((expression.value == "and" || expression.value == "&&" ||
+         expression.value == "or" || expression.value == "||") &&
+        constantContractValue(*expression.left, leftBool) &&
+        constantContractValue(*expression.right, rightBool)) {
+        value = (expression.value == "and" || expression.value == "&&")
+            ? leftBool && rightBool : leftBool || rightBool;
+        return true;
+    }
+    long long left = 0, right = 0;
+    if (!integer(*expression.left, left) || !integer(*expression.right, right)) return false;
+    if (expression.value == "==") value = left == right;
+    else if (expression.value == "!=") value = left != right;
+    else if (expression.value == ">") value = left > right;
+    else if (expression.value == ">=") value = left >= right;
+    else if (expression.value == "<") value = left < right;
+    else if (expression.value == "<=") value = left <= right;
+    else return false;
+    return true;
+}
+
+bool semaProvesContract(
+    const ast::Expr& goal,
+    const std::vector<std::string>& assumptions,
+    const std::unordered_map<std::string, const ast::Expr*>& substitutions = {}
+) {
+    bool constant = false;
+    if (constantContractValue(goal, constant)) return constant;
+    const std::string key = contractExpressionKey(goal, substitutions);
+    return std::find(assumptions.begin(), assumptions.end(), key) != assumptions.end();
+}
+
+void collectContractReturns(
+    const std::vector<std::unique_ptr<ast::Stmt>>& statements,
+    std::vector<const ast::Stmt*>& returns
+) {
+    for (const auto& statement : statements) {
+        if (!statement) continue;
+        if (statement->kind == ast::Stmt::Kind::Return) {
+            returns.push_back(statement.get());
+            continue;
+        }
+        if (statement->kind == ast::Stmt::Kind::Function) continue;
+        collectContractReturns(statement->body, returns);
+        collectContractReturns(statement->alternative, returns);
+    }
+}
+
 } // namespace
 struct SemanticAnalyzer::Symbol {
     enum class Kind { Variable, Function, Type, Module, Parameter, LoopVariable, Field, Variant };
@@ -392,6 +486,7 @@ void SemanticAnalyzer::predeclare(const ast::Stmt& statement) {
             model_.symbols[symbol.id].isThread = statement.isThread;
             model_.symbols[symbol.id].returnType = statement.annotation;
             model_.declarations[&statement] = symbol.id;
+            model_.functionDeclarations[symbol.id] = &statement;
         }
         break;
     case K::Impl:
@@ -1433,6 +1528,26 @@ void SemanticAnalyzer::analyzeCall(const ast::Expr& expression) {
         return;
     }
 
+
+    const auto contractDeclaration = model_.functionDeclarations.find(callable->id);
+    if (contractDeclaration != model_.functionDeclarations.end() &&
+        contractDeclaration->second && !contractDeclaration->second->preconditions.empty()) {
+        const ast::Stmt& target = *contractDeclaration->second;
+        std::unordered_map<std::string, const ast::Expr*> substitutions;
+        const std::size_t argumentCount = std::min(target.parameters.size(), expression.arguments.size());
+        for (std::size_t index = 0; index < argumentCount; ++index) {
+            const auto separator = target.parameters[index].find(':');
+            const std::string parameterName = target.parameters[index].substr(0, separator);
+            substitutions.emplace(parameterName, expression.arguments[index].get());
+        }
+        for (const auto& requirement : target.preconditions) {
+            if (requirement &&
+                !semaProvesContract(*requirement, activeContractAssumptions_, substitutions))
+                report("Sema cannot prove the 'requires' condition for call to '" +
+                       callable->name + "'", expression.location);
+        }
+    }
+
     const auto count = std::min(callable->parameterTypes.size(), expression.arguments.size());
     std::unordered_map<std::string, std::string> genericBindings;
     bool genericInferenceValid = true;
@@ -1687,6 +1802,8 @@ void SemanticAnalyzer::analyzeLambda(const ast::Expr& expression) {
 }
 
 void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
+    const auto enclosingContractAssumptions = activeContractAssumptions_;
+    activeContractAssumptions_.clear();
     const auto enclosingLoopDepth = loopDepth_;
     const auto enclosingReturnType = currentReturnType_;
     const auto enclosingAsyncDepth = asyncDepth_;
@@ -1753,6 +1870,7 @@ void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
         }
     }
     for (const auto& condition : statement.preconditions) {
+        if (condition) activeContractAssumptions_.push_back(contractExpressionKey(*condition));
         if (!condition) continue;
         analyzeExpression(*condition);
         const std::string conditionType = inferExpressionType(*condition);
@@ -1765,6 +1883,25 @@ void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
             auto& resultSymbol = scopes_[currentScope_].symbols.at("result");
             resultSymbol.declaredType = statement.annotation;
             model_.symbols[resultSymbol.id].declaredType = statement.annotation;
+        }
+    }
+
+    if (!statement.postconditions.empty()) {
+        std::vector<const ast::Stmt*> contractReturns;
+        collectContractReturns(statement.body, contractReturns);
+        for (const auto& condition : statement.postconditions) {
+            if (!condition) continue;
+            for (const ast::Stmt* returned : contractReturns) {
+                std::unordered_map<std::string, const ast::Expr*> substitutions;
+                substitutions.emplace("result", returned->expression.get());
+                if (!semaProvesContract(*condition, activeContractAssumptions_, substitutions))
+                    report("Sema cannot prove this 'ensures' condition for this return path",
+                           condition->location);
+            }
+            if (contractReturns.empty() &&
+                !semaProvesContract(*condition, activeContractAssumptions_))
+                report("Sema cannot prove this 'ensures' condition: no return-path proof is available",
+                       condition->location);
         }
     }
     for (const auto& condition : statement.postconditions) {
@@ -1787,6 +1924,7 @@ void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
     asyncDepth_ = enclosingAsyncDepth;
     tryDepth_ = enclosingTryDepth;
     catchDepth_ = enclosingCatchDepth;
+    activeContractAssumptions_ = enclosingContractAssumptions;
 }
 
 void SemanticAnalyzer::analyzeStatement(const ast::Stmt& statement) {
@@ -2329,6 +2467,7 @@ AnalysisResult SemanticAnalyzer::analyze(const parser::ParseResult& parsed) {
 AnalysisResult SemanticAnalyzer::analyze(const ast::Program& program) {
     diagnostics_.clear();
     model_ = SemanticModel{};
+    activeContractAssumptions_.clear();
     scopes_.clear();
     aggregateScopeIndices_.clear();
     namespaceScopeIndices_.clear();

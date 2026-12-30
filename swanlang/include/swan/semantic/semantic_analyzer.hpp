@@ -66,6 +66,8 @@ private:
     std::size_t symbolsDeclared_{0};
     bool hasTraitDeclarations_{false};
     SemanticModel model_;
+    // Preconditions of the function currently being analyzed are proof assumptions.
+    std::vector<std::string> activeContractAssumptions_;
 
     void predeclare(const ast::Stmt&);
     void analyzeStatements(const std::vector<std::unique_ptr<ast::Stmt>>&);
