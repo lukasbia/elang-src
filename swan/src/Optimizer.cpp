@@ -1,4 +1,4 @@
-#include "elang/ir/Optimizer.hpp"
+#include "swan/ir/Optimizer.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -9,7 +9,7 @@
 #include <unordered_set>
 #include <utility>
 
-namespace elang::ir {
+namespace swan::ir {
 namespace {
 
 // Only operations with no possible runtime effects or traps are removable.
@@ -1098,4 +1098,4 @@ OptimizationResult Optimizer::optimize(
     return result;
 }
 
-} // namespace elang::ir
+} // namespace swan::ir
