@@ -1230,7 +1230,7 @@ The following are not supplied as complete features by the current SwanUI librar
 7. Treat render output as drawing commands, not as a displayed window.
 8. Check the current source and tests when documentation, examples, and compiler behavior differ.
 Sema also propagates simple affine integer bounds through expressions of the form
-`parameter + constant` and `parameter - constant`, with overflow-safe normalization.
+`parameter + constant` and `parameter - constant`, with overflow-safe normalization. Sema only uses an affine rewrite when the active interval bounds prove that the operation cannot overflow the subject's declared integer type; otherwise the obligation remains unproven.
 For example, a precondition `value > 0` proves `result + 1 > 1` when the function
 returns `value`. Conditions from both sides of an `if` are scoped to their respective
 branches; false conditions are normalized through logical negation. Conditions from `while` bodies and scalar integer `match` arms are also available as scoped facts. Match-derived facts currently cover integer and Boolean literal patterns only. This remains a

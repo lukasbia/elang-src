@@ -466,10 +466,10 @@ bool semaProvesContract(
     if (goal.kind == ast::Expr::Kind::Binary && goal.left && goal.right) {
         if (goal.value == "and" || goal.value == "&&")
             return semaProvesContract(*goal.left, assumptions, substitutions, assumptionExpressions, semanticModel) &&
-                   semaProvesContract(*goal.right, assumptions, substitutions, assumptionExpressions);
+                   semaProvesContract(*goal.right, assumptions, substitutions, assumptionExpressions, semanticModel);
         if (goal.value == "or" || goal.value == "||")
-            return semaProvesContract(*goal.left, assumptions, substitutions, assumptionExpressions) ||
-                   semaProvesContract(*goal.right, assumptions, substitutions, assumptionExpressions);
+            return semaProvesContract(*goal.left, assumptions, substitutions, assumptionExpressions, semanticModel) ||
+                   semaProvesContract(*goal.right, assumptions, substitutions, assumptionExpressions, semanticModel);
     }
     const std::string key = contractExpressionKey(goal, substitutions);
     if (std::find(assumptions.begin(), assumptions.end(), key) != assumptions.end()) return true;
@@ -2240,7 +2240,7 @@ void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
                            condition->location);
             }
             if (contractReturns.empty() &&
-                !semaProvesContract(*condition, activeContractAssumptions_, {}, activeContractExpressionFacts_))
+                !semaProvesContract(*condition, activeContractAssumptions_, {}, activeContractExpressionFacts_, &model_))
                 report("Sema cannot prove this 'ensures' condition: no return-path proof is available",
                        condition->location);
         }

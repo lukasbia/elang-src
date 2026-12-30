@@ -1070,10 +1070,14 @@ int main() {
     assert(elseBranchProvesPostcondition.ok());
 
     auto affineIntervalContract = analyze(
-        "fn positive(value int) -> int requires value > 0 ensures result + 1 > 1\n"
+        "fn positive(value int) -> int requires value > 0 and value < 9223372036854775807 ensures result + 1 > 1\n"
         "    return value\n");
     assert(affineIntervalContract.ok());
-    auto shiftedAffineContract = analyze(
+        auto unsafeAffineContract = analyze(
+        "fn positive(value int) -> int requires value > 0 ensures result + 1 > 1\n"
+        "    return value\n");
+    assert(!unsafeAffineContract.ok());
+auto shiftedAffineContract = analyze(
         "fn positive(value int) -> int requires value >= 3 ensures result - 2 >= 1\n"
         "    return value\n");
     assert(shiftedAffineContract.ok());
