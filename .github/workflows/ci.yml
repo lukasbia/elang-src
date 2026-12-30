@@ -63,6 +63,10 @@ jobs:
             throw "LLVMCore.lib was found at $($lib.FullName), but LLVMSupport.lib is missing from $libDir."
           }
           Write-Host "Found LLVM C++ component libraries in: $libDir"
+          Write-Host 'LLVM compression libraries available in SDK:'
+          Get-ChildItem -Path $libDir -Filter '*.lib' -File |
+            Where-Object { $_.Name -match 'zlib|zstd|(^|[^a-z])z([^a-z]|$)' } |
+            Select-Object -ExpandProperty Name
           "LLVM_LIBRARY_DIR=$libDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Build compiler and tests
         shell: pwsh
