@@ -445,9 +445,10 @@ target_compile_options(swan_compiler_pipeline PRIVATE -Wall -Wextra -Wpedantic)
 target_compile_definitions(swan_compiler_pipeline PRIVATE SWAN_HAS_LLVM=1)
 target_link_libraries(swan_compiler_pipeline PUBLIC ${SWAN_LLVM_LIBS} swan_sil_optimizer swan_ir)
 if(WIN32)
-    # LLVM component archives reference Windows system APIs and their optional
-    # compression backends; these dependencies are not included in LLVM*.lib.
-    target_link_libraries(swan_compiler_pipeline PUBLIC ntdll zlib zstd)
+    # LLVM component archives reference this Windows system library.
+    # Compression support is not enabled in this SDK build, so do not add
+    # unavailable zlib/zstd libraries to the link line.
+    target_link_libraries(swan_compiler_pipeline PUBLIC ntdll)
 endif()
 target_link_libraries(swan_compiler PUBLIC swan_compiler_pipeline)
 
