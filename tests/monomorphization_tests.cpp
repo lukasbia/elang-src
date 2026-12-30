@@ -1,10 +1,10 @@
-#include "elang/pipeline/Stages.hpp"
+#include "swan/pipeline/Stages.hpp"
 #include <cassert>
 #include <string>
 #include <utility>
 
 int main() {
-    using namespace elang;
+    using namespace swan;
     ir::Module module;
     semantic::SymbolInfo genericSymbol;
     genericSymbol.id = 0;

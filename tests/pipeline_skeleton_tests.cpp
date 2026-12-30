@@ -1,20 +1,20 @@
-#include "elang/pipeline/Stages.hpp"
-#include "elang/pipeline/PipelinePlan.hpp"
-#include "elang/cmm/SourcePipeline.hpp"
-#include "elang/cmm/CMM.hpp"
-#include "elang/hir/HIR.hpp"
-#include "elang/semantic/SemanticAnalyzer.hpp"
-#include "elang/thir/THIR.hpp"
+#include "swan/pipeline/Stages.hpp"
+#include "swan/pipeline/PipelinePlan.hpp"
+#include "swan/cmm/SourcePipeline.hpp"
+#include "swan/cmm/CMM.hpp"
+#include "swan/hir/HIR.hpp"
+#include "swan/semantic/SemanticAnalyzer.hpp"
+#include "swan/thir/THIR.hpp"
 #include <algorithm>
 #include <cassert>
 #include <memory>
 #include <string>
 #include <utility>
 #include <vector>
-#include "elang/driver/PassManager.hpp"
+#include "swan/driver/PassManager.hpp"
 
 int main() {
-    using namespace elang;
+    using namespace swan;
 
     assert(pipeline::TargetPipeline.size() == 27);
     assert(pipeline::targetOptimizationPassBudget() == 250);
@@ -1308,13 +1308,13 @@ let value = "ok"
         stringFoldProgram, stringFoldTHIR.module).empty());
     assert(stringFoldProgram.statements.front()->expression->kind ==
            ast::Expr::Kind::String);
-    assert(stringFoldProgram.statements.front()->expression->value == "eui");
+    assert(stringFoldProgram.statements.front()->expression->value == "swanui");
     assert(stringFoldProgram.statements[1]->expression->kind ==
            ast::Expr::Kind::Boolean);
     assert(stringFoldProgram.statements[1]->expression->value == "true");
     assert(stringFoldProgram.statements.back()->expression->kind ==
            ast::Expr::Kind::String);
-    assert(stringFoldProgram.statements.back()->expression->value == "eui!");
+    assert(stringFoldProgram.statements.back()->expression->value == "swanui!");
 
     auto immutableAnswer = std::make_unique<ast::Stmt>();
     immutableAnswer->kind = ast::Stmt::Kind::Variable;

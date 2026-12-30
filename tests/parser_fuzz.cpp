@@ -1,5 +1,5 @@
-#include "elang/Lexer.hpp"
-#include "elang/parser/Parser.hpp"
+#include "swan/Lexer.hpp"
+#include "swan/parser/Parser.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -10,14 +10,14 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
     std::string source;
     if (size != 0) source.assign(reinterpret_cast<const char*>(data), size);
 
-    elang::Lexer lexer(source, "<parser-fuzz>");
+    swan::Lexer lexer(source, "<parser-fuzz>");
     auto lexed = lexer.tokenize();
     if (lexed.tokens.empty() ||
-        lexed.tokens.back().kind != elang::TokenKind::EndOfFile) {
+        lexed.tokens.back().kind != swan::TokenKind::EndOfFile) {
         __builtin_trap();
     }
 
-    elang::parser::Parser parser(std::move(lexed.tokens));
+    swan::parser::Parser parser(std::move(lexed.tokens));
     auto parsed = parser.parse();
     for (const auto& diagnostic : parsed.diagnostics) {
         if (diagnostic.location.offset > source.size()) {
