@@ -1149,5 +1149,24 @@ auto shiftedAffineContract = analyze(
         "        return positive(value)\n"
         "    return 1\n");
     assert(branchBoundsProveAffineCallRequirement.ok());
+    auto elseBranchProvesNegatedBooleanRequirement = analyze(
+        "fn disabled(flag bool) -> int requires not flag ensures result > 0\n"
+        "    return 1\n"
+        "fn caller(flag bool) -> int\n"
+        "    if flag\n"
+        "        return 0\n"
+        "    else\n"
+        "        return disabled(flag)\n");
+    assert(elseBranchProvesNegatedBooleanRequirement.ok());
+    auto booleanMatchProvesRequirement = analyze(
+        "fn enabled(flag bool) -> int requires flag ensures result > 0\n"
+        "    return 1\n"
+        "fn caller(flag bool) -> int\n"
+        "    match flag\n"
+        "        case true\n"
+        "            return enabled(flag)\n"
+        "        case false\n"
+        "            return 0\n");
+    assert(booleanMatchProvesRequirement.ok());
     return 0;
 }
