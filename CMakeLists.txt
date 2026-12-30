@@ -445,22 +445,18 @@ target_compile_options(swan_compiler_pipeline PRIVATE -Wall -Wextra -Wpedantic)
 target_compile_definitions(swan_compiler_pipeline PRIVATE SWAN_HAS_LLVM=1)
 target_link_libraries(swan_compiler_pipeline PUBLIC ${SWAN_LLVM_LIBS} swan_sil_optimizer swan_ir)
 if(WIN32)
-    # LLVM's static Support archive was built with zlib and zstd enabled.
-    # Supply the matching static dependencies instead of relying on optional
-    # compression libraries being bundled in the LLVM SDK.
-    foreach(_dependency SWAN_ZLIB_LIBRARY SWAN_ZSTD_LIBRARY)
-        if(NOT DEFINED ${_dependency} OR NOT EXISTS "${${_dependency}}")
-            message(FATAL_ERROR
-                "${_dependency} must point to an existing Windows import/static library. "
-                "The Windows CI setup installs zlib and zstd before configuring Swan."
-            )
-        endif()
-    endforeach()
-    target_link_libraries(swan_compiler_pipeline PUBLIC
-        ntdll
-        "${SWAN_ZLIB_LIBRARY}"
-        "${SWAN_ZSTD_LIBRARY}"
-    )
+    # LLVM's Windows Support archive may reference optional compression APIs.
+    # Resolve these through their CMake package targets when installed. This
+    # keeps standalone targets (such as the SIL optimizer) independently buildable.
+    target_link_libraries(swan_compiler_pipeline PUBLIC ntdll)
+    find_package(ZLIB QUIET)
+    find_package(zstd CONFIG QUIET)
+    if(TARGET ZLIB::ZLIB)
+        target_link_libraries(swan_compiler_pipeline PUBLIC ZLIB::ZLIB)
+    endif()
+    if(TARGET zstd::libzstd)
+        target_link_libraries(swan_compiler_pipeline PUBLIC zstd::libzstd)
+    endif()
 endif()
 target_link_libraries(swan_compiler PUBLIC swan_compiler_pipeline)
 
