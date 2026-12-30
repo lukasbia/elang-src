@@ -55,7 +55,7 @@ $configureArgs = @(
 )
 
 if ($Sanitizers) {
-    $configureArgs += '-DELANG_ENABLE_RUNTIME_SANITIZERS=ON'
+    $configureArgs += '-DSWAN_ENABLE_RUNTIME_SANITIZERS=ON'
 }
 
 Invoke-Native 'cmake' $configureArgs
