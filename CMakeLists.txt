@@ -55,20 +55,57 @@ if(NOT LLVM_INCLUDE_DIR)
     )
 endif()
 
+# Prefer the monolithic C++ import library when the SDK provides it.
+# Official Windows LLVM archives may instead ship one static library per component.
 find_library(SWAN_LLVM_LIBRARY
     NAMES LLVM LLVM-23 LLVM-22 LLVM-21 LLVM-20 LLVM-19 LLVM-18
     HINTS ${_swan_llvm_library_hints}
     PATH_SUFFIXES lib lib64
 )
-if(NOT SWAN_LLVM_LIBRARY)
-    message(FATAL_ERROR
-        "LLVM import library was not found. Set LLVM_LIBRARY_DIR or SWAN_LLVM_LIBRARY_HINT "
-        "to the directory containing the LLVM library."
+if(SWAN_LLVM_LIBRARY)
+    set(SWAN_LLVM_LIBS "${SWAN_LLVM_LIBRARY}")
+else()
+    find_path(SWAN_LLVM_COMPONENT_LIBRARY_DIR
+        NAMES LLVMCore.lib
+        HINTS ${_swan_llvm_library_hints}
+        PATH_SUFFIXES lib lib64
     )
+    if(NOT SWAN_LLVM_COMPONENT_LIBRARY_DIR)
+        message(FATAL_ERROR
+            "LLVM C++ libraries were not found. Expected LLVM.lib or component libraries "
+            "such as LLVMCore.lib and LLVMSupport.lib. Set LLVM_LIBRARY_DIR or "
+            "SWAN_LLVM_LIBRARY_HINT to the SDK library directory."
+        )
+    endif()
+
+    file(GLOB _swan_llvm_component_libraries
+        "${SWAN_LLVM_COMPONENT_LIBRARY_DIR}/LLVM*.lib"
+    )
+    # LLVM-C.lib exposes only the C API and is not a substitute for the C++ libraries.
+    list(FILTER _swan_llvm_component_libraries EXCLUDE REGEX "[/\\\\]LLVM-C\\.lib$")
+    set(_swan_has_llvm_core FALSE)
+    set(_swan_has_llvm_support FALSE)
+    foreach(_library IN LISTS _swan_llvm_component_libraries)
+        get_filename_component(_library_name "${_library}" NAME)
+        if(_library_name STREQUAL "LLVMCore.lib")
+            set(_swan_has_llvm_core TRUE)
+        elseif(_library_name STREQUAL "LLVMSupport.lib")
+            set(_swan_has_llvm_support TRUE)
+        endif()
+    endforeach()
+    if(NOT _swan_has_llvm_core OR NOT _swan_has_llvm_support)
+        message(FATAL_ERROR
+            "The LLVM component library directory must contain LLVMCore.lib and LLVMSupport.lib: "
+            "${SWAN_LLVM_COMPONENT_LIBRARY_DIR}"
+        )
+    endif()
+    set(SWAN_LLVM_LIBS ${_swan_llvm_component_libraries})
+    message(STATUS "Swan LLVM component libraries: ${SWAN_LLVM_COMPONENT_LIBRARY_DIR}")
 endif()
 message(STATUS "Swan LLVM headers: ${LLVM_INCLUDE_DIR}")
-message(STATUS "Swan LLVM library: ${SWAN_LLVM_LIBRARY}")
-set(SWAN_LLVM_LIBS "${SWAN_LLVM_LIBRARY}")
+if(SWAN_LLVM_LIBRARY)
+    message(STATUS "Swan LLVM library: ${SWAN_LLVM_LIBRARY}")
+endif()
 
 # The compiler implementation is C++17. Use the host toolchain to build swan;
 # Swan source compilation will use LLVM APIs directly, not a compiler driver.

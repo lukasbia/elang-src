@@ -53,12 +53,17 @@ jobs:
           $include = Split-Path (Split-Path (Split-Path $header.FullName -Parent) -Parent) -Parent
           Write-Host "Found LLVM headers: $include"
           "LLVM_INCLUDE_DIR=$include" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          $lib = Get-ChildItem -Path (Split-Path $include -Parent) -Filter 'LLVM*.lib' -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($lib) {
-            $libDir = Split-Path $lib.FullName -Parent
-            Write-Host "Found LLVM library: $($lib.FullName)"
-            "LLVM_LIBRARY_DIR=$libDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $lib = Get-ChildItem -Path (Split-Path $include -Parent) -Filter 'LLVMCore.lib' -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $lib) {
+            throw 'LLVM headers were found, but LLVMCore.lib was not found. The C++ LLVM component libraries are required; LLVM-C.lib is insufficient.'
           }
+          $libDir = Split-Path $lib.FullName -Parent
+          $supportLib = Join-Path $libDir 'LLVMSupport.lib'
+          if (-not (Test-Path $supportLib)) {
+            throw "LLVMCore.lib was found at $($lib.FullName), but LLVMSupport.lib is missing from $libDir."
+          }
+          Write-Host "Found LLVM C++ component libraries in: $libDir"
+          "LLVM_LIBRARY_DIR=$libDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Build compiler and tests
         shell: pwsh
         run: ./toolchain/build.ps1 -BuildDir build
