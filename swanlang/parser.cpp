@@ -930,6 +930,17 @@ std::unique_ptr<S> Parser::functionDeclaration(bool isExtern, bool isOperator) {
         }
     }
 
+    while (check(K::KwRequires) || check(K::KwEnsures)) {
+        const bool isPrecondition = match(K::KwRequires);
+        if (!isPrecondition) consume(K::KwEnsures, "Expected 'ensures'");
+        auto contract = expression();
+        if (!contract) {
+            report(isPrecondition ? "Expected expression after 'requires'" : "Expected expression after 'ensures'");
+            break;
+        }
+        if (isPrecondition) node->preconditions.push_back(std::move(contract));
+        else node->postconditions.push_back(std::move(contract));
+    }
     if (!isExtern && aggregateMode_ != 3) {
         node->body = block();
     }

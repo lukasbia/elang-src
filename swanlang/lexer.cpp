@@ -154,6 +154,8 @@ TokenKind keywordKind(std::string_view text) noexcept {
     case 362463927u: return text == "final" ? TokenKind::KwReserved : TokenKind::Identifier;
     case 2797886853u: return text == "float" ? TokenKind::KwReserved : TokenKind::Identifier;
     case 1663232469u: return text == "fn" ? TokenKind::KwFn : TokenKind::Identifier;
+    case 2609687125u: return text == "requires" ? TokenKind::KwRequires : TokenKind::Identifier;
+    case 1933226828u: return text == "ensures" ? TokenKind::KwEnsures : TokenKind::Identifier;
     case 2291886408u: return text == "fn-thread" ? TokenKind::KwFnThread : TokenKind::Identifier;
     case 2901640080u: return text == "for" ? TokenKind::KwFor : TokenKind::Identifier;
     case 2513272949u: return text == "from" ? TokenKind::KwFrom : TokenKind::Identifier;
@@ -1055,6 +1057,8 @@ std::string_view tokenKindName(TokenKind kind) noexcept {
         SWAN_TOKEN(String);
         SWAN_TOKEN(KwFn);
         SWAN_TOKEN(KwFnThread);
+        SWAN_TOKEN(KwRequires);
+        SWAN_TOKEN(KwEnsures);
         SWAN_TOKEN(KwImport);
         SWAN_TOKEN(KwStruct);
         SWAN_TOKEN(KwEnum);

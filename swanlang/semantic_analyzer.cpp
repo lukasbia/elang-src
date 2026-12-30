@@ -1752,7 +1752,28 @@ void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
             }
         }
     }
+    for (const auto& condition : statement.preconditions) {
+        if (!condition) continue;
+        analyzeExpression(*condition);
+        const std::string conditionType = inferExpressionType(*condition);
+        if (!conditionType.empty() && canonicalType(conditionType) != "bool")
+            report("A 'requires' condition must have type bool, got " + conditionType, condition->location);
+    }
     analyzeStatements(statement.body);
+    if (!statement.postconditions.empty() && !statement.annotation.empty() && canonicalType(statement.annotation) != "void") {
+        if (declare("result", "variable", statement.location)) {
+            auto& resultSymbol = scopes_[currentScope_].symbols.at("result");
+            resultSymbol.declaredType = statement.annotation;
+            model_.symbols[resultSymbol.id].declaredType = statement.annotation;
+        }
+    }
+    for (const auto& condition : statement.postconditions) {
+        if (!condition) continue;
+        analyzeExpression(*condition);
+        const std::string conditionType = inferExpressionType(*condition);
+        if (!conditionType.empty() && canonicalType(conditionType) != "bool")
+            report("An 'ensures' condition must have type bool, got " + conditionType, condition->location);
+    }
     if (!statement.isExtern && !statement.annotation.empty() &&
         canonicalType(statement.annotation) != "void" &&
         !blockAlwaysReturns(statement.body, model_.exhaustiveMatches)) {

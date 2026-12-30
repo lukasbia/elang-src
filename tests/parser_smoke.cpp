@@ -665,5 +665,15 @@ int main() {
         assert(recovered.program.statements[2]->body.size() == 1);
     }
 
+    {
+        const auto parsed = parse(
+            "fn positive(value int) -> int requires value > 0 ensures result > 0\\n"
+            "    return value\\n");
+        assert(parsed.ok());
+        assert(parsed.program.statements.size() == 1);
+        assert(parsed.program.statements[0]->preconditions.size() == 1);
+        assert(parsed.program.statements[0]->postconditions.size() == 1);
+    }
+
     return 0;
 }

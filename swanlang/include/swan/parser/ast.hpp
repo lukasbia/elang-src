@@ -234,6 +234,8 @@ struct Stmt {
     std::vector<std::string> parameters;
     // Aligned with parameters; null entries mean no default was declared.
     std::vector<std::unique_ptr<Expr>> parameterDefaults;
+    std::vector<std::unique_ptr<Expr>> preconditions;
+    std::vector<std::unique_ptr<Expr>> postconditions;
 };
 
 struct Program {

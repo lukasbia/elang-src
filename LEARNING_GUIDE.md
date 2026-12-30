@@ -122,7 +122,7 @@ guarantee that every word has complete semantic or backend support.
 
 | Keyword | Purpose |
 |---|---|
-| `fn` | Function declaration |
+| `fn` | Function declaration |\n| `requires` | Boolean function precondition |\n| `ensures` | Boolean function postcondition; `result` names the returned value |
 | `fn-thread`, `thread_fn` | Thread-function spelling |
 | `let` | Immutable binding |
 | `var` | Mutable binding |
@@ -298,7 +298,7 @@ Rules and supported syntax:
 - Default parameter expressions are parsed and checked. Required parameters cannot
   follow defaulted parameters.
 - Trailing commas are accepted in parameter and call lists.
-- `extern fn` declarations are parsed for external functions.
+- `extern fn` declarations are parsed for external functions.\n- Functions accept trailing `requires` and `ensures` boolean clauses, for example `fn positive(value int) -> int requires value > 0 ensures result > 0`. Conditions are parsed and type-checked; runtime enforcement is not yet implemented.
 - Operator declarations have dedicated parser syntax.
 - `async fn` and thread-function modifiers are represented in function metadata;
   runtime completeness depends on later compiler stages.

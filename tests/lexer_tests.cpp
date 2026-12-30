@@ -27,7 +27,7 @@ static void testSwanKeywords() {
         "match case guard for while in break continue as is upto true false "
         "none pass try init deinit null throw rethrow catch then alloc public "
         "private internal protected bool int float union switch operator extern static inline "
-        "thread_fn new cast type namespace export import not final pre post");
+        "thread_fn new cast type namespace export import not final pre post requires ensures");
     const auto result = lexer.tokenize();
     CHECK(result.ok());
     std::vector<std::string> words;
@@ -36,9 +36,13 @@ static void testSwanKeywords() {
             words.push_back(token.lexeme);
     }
     if (words.size() != 61) std::cerr << "keyword token count: " << words.size() << "\\n";
-    CHECK(words.size() == 61);
+    CHECK(words.size() == 63);
     CHECK(words.front() == "fn");
-    CHECK(words[words.size() - 1] == "post");
+    CHECK(words[words.size() - 1] == "ensures");
+    for (const auto& token : result.tokens) {
+        if (token.lexeme == "requires") CHECK(token.kind == TokenKind::KwRequires);
+        if (token.lexeme == "ensures") CHECK(token.kind == TokenKind::KwEnsures);
+    }
     for (const auto& token : result.tokens) {
         if (token.lexeme == "alloc" || token.lexeme == "new" || token.lexeme == "deinit")
             CHECK(token.kind == TokenKind::Identifier);

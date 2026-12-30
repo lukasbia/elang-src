@@ -20,6 +20,8 @@ enum class TokenKind {
 
     KwFn,
     KwFnThread,
+    KwRequires,
+    KwEnsures,
     KwImport,
     KwStruct,
     KwEnum,

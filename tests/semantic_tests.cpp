@@ -970,5 +970,22 @@ int main() {
         "fn narrow(value i8) -> i16\n"
         "    return value\n");
     assert(!mismatchedWidths.ok());
+    auto validContracts = analyze(
+        "fn positive(value int) -> int requires value > 0 ensures result > 0\n"
+        "    return value\n");
+    assert(validContracts.ok());
+    auto invalidPreconditionType = analyze(
+        "fn invalid(value int) -> int requires value\n"
+        "    return value\n");
+    assert(!invalidPreconditionType.ok());
+    auto invalidPostconditionType = analyze(
+        "fn invalid(value int) -> int ensures result\n"
+        "    return value\n");
+    assert(!invalidPostconditionType.ok());
+    auto unknownContractName = analyze(
+        "fn invalid(value int) -> int requires missing > 0\n"
+        "    return value\n");
+    assert(!unknownContractName.ok());
+
     return 0;
 }
