@@ -100,6 +100,12 @@ llvm::Value* bin(llvm::IRBuilder<>& b,const std::string& op,llvm::Value* x,llvm:
  if(op==">=")return f?b.CreateFCmpOGE(x,y):(isUnsigned?b.CreateICmpUGE(x,y):b.CreateICmpSGE(x,y));
  fail(d,"Unsupported LLVM binary operator '"+op+"'",l);return nullptr;
 }
+llvm::Value* globalStringPtr(llvm::IRBuilder<>& builder, const std::string& value,
+                                  const std::string& name = "") {
+ auto* global = builder.CreateGlobalString(value, name);
+ auto* zero = llvm::ConstantInt::get(llvm::Type::getInt32Ty(builder.getContext()), 0);
+ return builder.CreateInBoundsGEP(global->getValueType(), global, {zero, zero});
+}
 llvm::Value* constant(llvm::IRBuilder<>& b,llvm::LLVMContext& c,const ir::Instruction& i,std::vector<ir::Diagnostic>& d){
  auto* t=ty(c,i.type); if(!t){fail(d,"Unknown LLVM constant type",i.location);return nullptr;}
  if(i.type.kind==ir::TypeKind::Int||i.type.kind==ir::TypeKind::Enum){
@@ -137,7 +143,7 @@ llvm::Value* constant(llvm::IRBuilder<>& b,llvm::LLVMContext& c,const ir::Instru
  if(i.type.kind==ir::TypeKind::Bool){if(i.text=="true"||i.text=="1")return llvm::ConstantInt::getTrue(c);if(i.text=="false"||i.text=="0")return llvm::ConstantInt::getFalse(c);fail(d,"Invalid boolean literal",i.location);return nullptr;}
  if(i.type.kind==ir::TypeKind::Float){char* e=nullptr;errno=0;double n=std::strtod(i.text.c_str(),&e);if(errno||e==i.text.c_str()||*e){fail(d,"Invalid float literal '"+i.text+"'",i.location);return nullptr;}return llvm::ConstantFP::get(t,n);}
  if(i.type.kind==ir::TypeKind::Null)return llvm::ConstantPointerNull::get(llvm::cast<llvm::PointerType>(t));
- if(i.type.kind==ir::TypeKind::String)return b.CreateGlobalStringPtr(i.text);
+ if(i.type.kind==ir::TypeKind::String)return globalStringPtr(b, i.text);
  fail(d,"Unsupported LLVM constant kind",i.location);return nullptr;
 }
 }
@@ -253,7 +259,7 @@ LLVMModuleResult IRGenerator::generate(const ir::Module& src) const {
   auto* failureBlock = llvm::BasicBlock::Create(c, "array.bounds.failure", function);
   builder.CreateCondBr(inBounds, accessBlock, failureBlock);
   builder.SetInsertPoint(failureBlock);
-  auto* trap = llvm::Intrinsic::getDeclaration(&m, llvm::Intrinsic::trap);
+  auto* trap = m.getOrInsertFunction("llvm.trap", llvm::FunctionType::get(llvm::Type::getVoidTy(c), false));
   builder.CreateCall(trap);
   builder.CreateUnreachable();
   builder.SetInsertPoint(accessBlock);
@@ -458,12 +464,10 @@ LLVMModuleResult IRGenerator::generate(const ir::Module& src) const {
     break;
    }
   }
-  auto* runtimeFunctionName = b.CreateGlobalStringPtr(
-   f.name, "e.runtime.function");
+  auto* runtimeFunctionName = globalStringPtr(b, f.name, "e.runtime.function");
   llvm::Value* runtimeFrameFileName = f.sourceFile.empty()
    ? static_cast<llvm::Value*>(llvm::ConstantPointerNull::get(bytePointerType))
-   : static_cast<llvm::Value*>(b.CreateGlobalStringPtr(
-      f.sourceFile, "e.runtime.file"));
+   : static_cast<llvm::Value*>(globalStringPtr(b, f.sourceFile, "e.runtime.file"));
   auto* runtimeFrameEntered = b.CreateCall(runtimeGeneratedEnterFunction, {
    runtimeContext, runtimeFunctionName, runtimeFrameFileName,
    llvm::ConstantInt::get(i32RuntimeType,
@@ -741,7 +745,7 @@ LLVMModuleResult IRGenerator::generate(const ir::Module& src) const {
     auto* failureBlock = llvm::BasicBlock::Create(c, "stack.array.bounds.failure", function);
     builder.CreateCondBr(inBounds, accessBlock, failureBlock);
     builder.SetInsertPoint(failureBlock);
-    auto* trap = llvm::Intrinsic::getDeclaration(&m, llvm::Intrinsic::trap);
+    auto* trap = m.getOrInsertFunction("llvm.trap", llvm::FunctionType::get(llvm::Type::getVoidTy(c), false));
     builder.CreateCall(trap);
     builder.CreateUnreachable();
     builder.SetInsertPoint(accessBlock);
@@ -768,7 +772,7 @@ LLVMModuleResult IRGenerator::generate(const ir::Module& src) const {
    for(const auto& i:bb.instructions){
     llvm::Value* sourceFile = f.sourceFile.empty()
      ? static_cast<llvm::Value*>(llvm::ConstantPointerNull::get(bytePointerType))
-     : b.CreateGlobalStringPtr(f.sourceFile, "e.source.file");
+     : globalStringPtr(b, f.sourceFile, "e.source.file");
     auto* locationResult = b.CreateCall(runtimeUpdateFrameLocationFunction, {
      runtimeContext, sourceFile,
      llvm::ConstantInt::get(i32RuntimeType, i.location.line),
@@ -1217,7 +1221,7 @@ LLVMModuleResult IRGenerator::generate(const ir::Module& src) const {
          auto* failureBlock = llvm::BasicBlock::Create(c, "array.null.failure", function);
          b.CreateCondBr(nonNull, headerBlock, failureBlock);
          b.SetInsertPoint(failureBlock);
-         auto* trap = llvm::Intrinsic::getDeclaration(&m, llvm::Intrinsic::trap);
+         auto* trap = m.getOrInsertFunction("llvm.trap", llvm::FunctionType::get(llvm::Type::getVoidTy(c), false));
          b.CreateCall(trap);
          b.CreateUnreachable();
          b.SetInsertPoint(headerBlock);
@@ -1306,7 +1310,7 @@ LLVMModuleResult IRGenerator::generate(const ir::Module& src) const {
          auto* failureBlock = llvm::BasicBlock::Create(c, "array.null.failure", function);
          b.CreateCondBr(nonNull, headerBlock, failureBlock);
          b.SetInsertPoint(failureBlock);
-         auto* trap = llvm::Intrinsic::getDeclaration(&m, llvm::Intrinsic::trap);
+         auto* trap = m.getOrInsertFunction("llvm.trap", llvm::FunctionType::get(llvm::Type::getVoidTy(c), false));
          b.CreateCall(trap);
          b.CreateUnreachable();
          b.SetInsertPoint(headerBlock);

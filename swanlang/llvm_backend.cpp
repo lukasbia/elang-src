@@ -84,7 +84,7 @@ pipeline::StageResult Optimizer::run(LLVMModuleResult& result, unsigned optimiza
         ? llvm::sys::getDefaultTargetTriple() : moduleTargetTriple;
     std::string targetError;
     const llvm::Target* selectedTarget =
-        llvm::TargetRegistry::lookupTarget(targetTriple, targetError);
+        llvm::TargetRegistry::lookupTarget(llvm::Triple(targetTriple), targetError);
     if (!selectedTarget) {
         stage.state = pipeline::StageState::Failed;
         stage.diagnostics.emplace_back(
@@ -228,7 +228,7 @@ pipeline::StageResult TargetCodeGenerator::run(
         ? llvm::sys::getDefaultTargetTriple()
         : requestedTriple;
     std::string lookupError;
-    const llvm::Target* target = llvm::TargetRegistry::lookupTarget(triple, lookupError);
+    const llvm::Target* target = llvm::TargetRegistry::lookupTarget(llvm::Triple(triple), lookupError);
     if (!target) {
         stage.state = pipeline::StageState::Failed;
         stage.diagnostics.emplace_back("Unable to select target '" + triple + "': " + lookupError);
