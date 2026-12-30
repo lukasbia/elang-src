@@ -458,13 +458,14 @@ bool semaProvesContract(
     const ast::Expr& goal,
     const std::vector<std::string>& assumptions,
     const std::unordered_map<std::string, const ast::Expr*>& substitutions = {},
-    const std::vector<const ast::Expr*>& assumptionExpressions = {}
+    const std::vector<const ast::Expr*>& assumptionExpressions = {},
+    const SemanticModel* semanticModel = nullptr
 ) {
     bool constant = false;
     if (constantContractValue(goal, constant, substitutions)) return constant;
     if (goal.kind == ast::Expr::Kind::Binary && goal.left && goal.right) {
         if (goal.value == "and" || goal.value == "&&")
-            return semaProvesContract(*goal.left, assumptions, substitutions, assumptionExpressions) &&
+            return semaProvesContract(*goal.left, assumptions, substitutions, assumptionExpressions, semanticModel) &&
                    semaProvesContract(*goal.right, assumptions, substitutions, assumptionExpressions);
         if (goal.value == "or" || goal.value == "||")
             return semaProvesContract(*goal.left, assumptions, substitutions, assumptionExpressions) ||
@@ -489,7 +490,7 @@ bool semaProvesContract(
     for (const ast::Expr* assumption : conjunctiveFacts) {
         if (!assumption) continue;
         ContractComparison fact;
-        if (!contractComparison(*assumption, fact, {} ) || fact.subject != target.subject) continue;
+        if (!contractComparison(*assumption, fact, {}) || fact.subject != target.subject || fact.offset != 0) continue;
         if (fact.operation == ">") {
             if (fact.value != std::numeric_limits<long long>::max()) addLower(fact.value + 1);
         } else if (fact.operation == ">=") addLower(fact.value);
@@ -497,6 +498,35 @@ bool semaProvesContract(
             if (fact.value != std::numeric_limits<long long>::min()) addUpper(fact.value - 1);
         } else if (fact.operation == "<=") addUpper(fact.value);
         else if (fact.operation == "==") { addLower(fact.value); addUpper(fact.value); }
+    }
+    if (target.offset != 0) {
+        if (!semanticModel || !target.subjectExpression) return false;
+        const SymbolInfo* symbol = semanticModel->resolve(*target.subjectExpression);
+        if (!symbol) return false;
+        const std::string& type = symbol->declaredType;
+        unsigned width = 64;
+        if (type == "i8" || type == "u8") width = 8;
+        else if (type == "i16" || type == "u16") width = 16;
+        else if (type == "i32" || type == "u32") width = 32;
+        else if (type != "int" && type != "Int" && type != "Integer" &&
+                 type != "i64" && type != "u64") return false;
+        const bool isUnsigned = !type.empty() && type.front() == 'u';
+        const long long typeMin = isUnsigned ? 0 :
+            (width == 64 ? std::numeric_limits<long long>::min()
+                         : -(1LL << (width - 1)));
+        const long long typeMax = isUnsigned
+            ? (width == 64 ? std::numeric_limits<long long>::max()
+                           : static_cast<long long>((1ULL << width) - 1))
+            : (width == 64 ? std::numeric_limits<long long>::max()
+                           : (1LL << (width - 1)) - 1);
+        if (target.offset > 0) {
+            if (target.offset > typeMax || !hasUpper ||
+                upper > typeMax - target.offset) return false;
+        } else {
+            if (isUnsigned && target.offset == std::numeric_limits<long long>::min())
+                return false;
+            if (!hasLower || lower < typeMin - target.offset) return false;
+        }
     }
     if (target.operation == ">") return hasLower && lower > target.value;
     if (target.operation == ">=") return hasLower && lower >= target.value;
@@ -1838,7 +1868,7 @@ void SemanticAnalyzer::analyzeCall(const ast::Expr& expression) {
         }
         for (const auto& requirement : target.preconditions) {
             if (requirement &&
-                !semaProvesContract(*requirement, activeContractAssumptions_, substitutions, activeContractExpressionFacts_))
+                !semaProvesContract(*requirement, activeContractAssumptions_, substitutions, activeContractExpressionFacts_, &model_))
                 report("Sema cannot prove the 'requires' condition for call to '" +
                        callable->name + "'", expression.location);
         }
@@ -2205,7 +2235,7 @@ void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
                     pathFacts.push_back(fact);
                     pathAssumptions.push_back(contractExpressionKey(*fact));
                 }
-                if (!semaProvesContract(*condition, pathAssumptions, substitutions, pathFacts))
+                if (!semaProvesContract(*condition, pathAssumptions, substitutions, pathFacts, &model_))
                     report("Sema cannot prove this 'ensures' condition for this return path",
                            condition->location);
             }
