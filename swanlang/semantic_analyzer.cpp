@@ -276,6 +276,22 @@ bool constantContractValue(
     return true;
 }
 
+bool stableContractAssumption(const ast::Expr& expression, const SemanticModel& model) {
+    using K = ast::Expr::Kind;
+    if (expression.kind == K::Identifier) {
+        const auto* symbol = model.resolve(expression);
+        return symbol && (symbol->kind == SymbolKind::Parameter || symbol->isConstant);
+    }
+    if (expression.kind == K::Call || expression.kind == K::Member ||
+        expression.kind == K::Index || expression.kind == K::Assignment ||
+        expression.kind == K::Lambda) return false;
+    if (expression.left && !stableContractAssumption(*expression.left, model)) return false;
+    if (expression.right && !stableContractAssumption(*expression.right, model)) return false;
+    for (const auto& argument : expression.arguments)
+        if (argument && !stableContractAssumption(*argument, model)) return false;
+    return true;
+}
+
 bool semaProvesContract(
     const ast::Expr& goal,
     const std::vector<std::string>& assumptions,
@@ -1887,12 +1903,13 @@ void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
         }
     }
     for (const auto& condition : statement.preconditions) {
-        if (condition) activeContractAssumptions_.push_back(contractExpressionKey(*condition));
         if (!condition) continue;
         analyzeExpression(*condition);
         const std::string conditionType = inferExpressionType(*condition);
         if (!conditionType.empty() && canonicalType(conditionType) != "bool")
             report("A 'requires' condition must have type bool, got " + conditionType, condition->location);
+        if (stableContractAssumption(*condition, model_))
+            activeContractAssumptions_.push_back(contractExpressionKey(*condition));
     }
     analyzeStatements(statement.body);
     if (!statement.postconditions.empty() && !statement.annotation.empty() && canonicalType(statement.annotation) != "void") {
