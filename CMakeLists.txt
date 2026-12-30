@@ -110,7 +110,7 @@ target_link_libraries(swan_ui_runtime_tests PRIVATE swan_ui_runtime)
 target_compile_options(swan_ui_runtime_tests PRIVATE -UNDEBUG)
 add_test(NAME swan_ui_runtime_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_ui_runtime_tests>)
 
-add_executable(swan_ui_animation_tests tests/runtimswan_ui_animation_tests.cpp)
+add_executable(swan_ui_animation_tests tests/runtime_ui_animation_tests.cpp)
 target_link_libraries(swan_ui_animation_tests PRIVATE swan_ui_runtime)
 target_compile_options(swan_ui_animation_tests PRIVATE -UNDEBUG)
 add_test(NAME swan_ui_animation_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_ui_animation_tests>)
@@ -419,30 +419,30 @@ target_link_libraries(swan_macro_expansion_tests PRIVATE swan_macro_expansion sw
 target_compile_options(swan_macro_expansion_tests PRIVATE -UNDEBUG)
 add_test(NAME swan_macro_expansion_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_macro_expansion_tests>)
 
-add_executable(e_source_manager_tests tests/source_manager_tests.cpp)
-target_link_libraries(e_source_manager_tests PRIVATE swan_compiler_pipeline)
-target_compile_options(e_source_manager_tests PRIVATE -UNDEBUG)
-add_test(NAME e_source_manager_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:e_source_manager_tests>)
+add_executable(swan_source_manager_tests tests/source_manager_tests.cpp)
+target_link_libraries(swan_source_manager_tests PRIVATE swan_compiler_pipeline)
+target_compile_options(swan_source_manager_tests PRIVATE -UNDEBUG)
+add_test(NAME swan_source_manager_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_source_manager_tests>)
 
-add_executable(e_module_resolver_tests tests/module_resolver_tests.cpp)
-target_link_libraries(e_module_resolver_tests PRIVATE swan_compiler_pipeline)
-target_compile_options(e_module_resolver_tests PRIVATE -UNDEBUG)
-add_test(NAME e_module_resolver_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:e_module_resolver_tests>)
+add_executable(swan_module_resolver_tests tests/module_resolver_tests.cpp)
+target_link_libraries(swan_module_resolver_tests PRIVATE swan_compiler_pipeline)
+target_compile_options(swan_module_resolver_tests PRIVATE -UNDEBUG)
+add_test(NAME swan_module_resolver_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_module_resolver_tests>)
 
-add_executable(e_monomorphization_tests tests/monomorphization_tests.cpp)
-target_link_libraries(e_monomorphization_tests PRIVATE swan_compiler_pipeline)
-target_compile_options(e_monomorphization_tests PRIVATE -UNDEBUG)
-add_test(NAME e_monomorphization_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:e_monomorphization_tests>)
+add_executable(swan_monomorphization_tests tests/monomorphization_tests.cpp)
+target_link_libraries(swan_monomorphization_tests PRIVATE swan_compiler_pipeline)
+target_compile_options(swan_monomorphization_tests PRIVATE -UNDEBUG)
+add_test(NAME swan_monomorphization_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_monomorphization_tests>)
 
 add_executable(swan_sil_optimizer_tests tests/sil_optimizer_tests.cpp)
 target_link_libraries(swan_sil_optimizer_tests PRIVATE swan_sil_optimizer)
 target_compile_options(swan_sil_optimizer_tests PRIVATE -UNDEBUG)
 add_test(NAME swan_sil_optimizer_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_sil_optimizer_tests>)
 
-add_executable(e_mir_tests tests/mir_tests.cpp)
-target_link_libraries(e_mir_tests PRIVATE swan_compiler_pipeline)
-target_compile_options(e_mir_tests PRIVATE -UNDEBUG)
-add_test(NAME e_mir_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:e_mir_tests>)
+add_executable(swan_mir_tests tests/mir_tests.cpp)
+target_link_libraries(swan_mir_tests PRIVATE swan_compiler_pipeline)
+target_compile_options(swan_mir_tests PRIVATE -UNDEBUG)
+add_test(NAME swan_mir_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_mir_tests>)
 
 add_executable(swan_compiler_pipeline_tests tests/pipeline_skeleton_tests.cpp)
 target_link_libraries(swan_compiler_pipeline_tests PRIVATE swan_compiler_pipeline swan_semantic)
@@ -456,7 +456,7 @@ install(TARGETS swan_sil_optimizer swan_compiler_pipeline
 
 
 option(SWAN_ENABLE_RUNTIME_SANITIZERS
-    "Build the e runtime and its tests with AddressSanitizer and UndefinedBehaviorSanitizer"
+    "Build the Swan runtime and its tests with AddressSanitizer and UndefinedBehaviorSanitizer"
     OFF
 )
 if(SWAN_ENABLE_RUNTIME_SANITIZERS)
