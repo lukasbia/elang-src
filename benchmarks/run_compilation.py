@@ -98,7 +98,7 @@ def main() -> None:
 
     report = {
         "benchmark": "e frontend compilation",
-        "method": "whole-process elang wall-clock; includes process startup and file I/O",
+        "method": "whole-process swan wall-clock; includes process startup and file I/O",
         "compiler": compiler,
         "platform": platform.platform(),
         "python": sys.version,
