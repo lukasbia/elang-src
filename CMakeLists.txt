@@ -444,6 +444,11 @@ target_include_directories(swan_compiler_pipeline SYSTEM PUBLIC ${LLVM_INCLUDE_D
 target_compile_options(swan_compiler_pipeline PRIVATE -Wall -Wextra -Wpedantic)
 target_compile_definitions(swan_compiler_pipeline PRIVATE SWAN_HAS_LLVM=1)
 target_link_libraries(swan_compiler_pipeline PUBLIC ${SWAN_LLVM_LIBS} swan_sil_optimizer swan_ir)
+if(WIN32)
+    # LLVM component archives reference Windows system APIs and their optional
+    # compression backends; these dependencies are not included in LLVM*.lib.
+    target_link_libraries(swan_compiler_pipeline PUBLIC ntdll zlib zstd)
+endif()
 target_link_libraries(swan_compiler PUBLIC swan_compiler_pipeline)
 
 add_executable(swan_llvm_ir_tests tests/llvm_ir_tests.cpp)
