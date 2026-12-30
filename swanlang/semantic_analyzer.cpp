@@ -338,6 +338,58 @@ bool contractInteger(const ast::Expr& expression, long long& value,
     catch (...) { return false; }
 }
 
+bool contractAffine(
+    const ast::Expr& expression,
+    std::string& subject,
+    long long& offset,
+    const std::unordered_map<std::string, const ast::Expr*>& substitutions
+) {
+    using K = ast::Expr::Kind;
+    if (expression.kind == K::Identifier) {
+        const auto found = substitutions.find(expression.value);
+        if (found != substitutions.end() && found->second)
+            return contractAffine(*found->second, subject, offset, {});
+        subject = contractExpressionKey(expression, substitutions);
+        offset = 0;
+        return true;
+    }
+    if (expression.kind == K::Group && expression.left)
+        return contractAffine(*expression.left, subject, offset, substitutions);
+    if (expression.kind != K::Binary || !expression.left || !expression.right ||
+        (expression.value != "+" && expression.value != "-")) return false;
+
+    std::string base;
+    long long baseOffset = 0;
+    long long constant = 0;
+    if (contractAffine(*expression.left, base, baseOffset, substitutions) &&
+        contractInteger(*expression.right, constant, substitutions)) {
+        if (expression.value == "+") {
+            if ((constant > 0 && baseOffset > std::numeric_limits<long long>::max() - constant) ||
+                (constant < 0 && baseOffset < std::numeric_limits<long long>::min() - constant))
+                return false;
+            offset = baseOffset + constant;
+        } else {
+            if ((constant < 0 && baseOffset > std::numeric_limits<long long>::max() + constant) ||
+                (constant > 0 && baseOffset < std::numeric_limits<long long>::min() + constant))
+                return false;
+            offset = baseOffset - constant;
+        }
+        subject = std::move(base);
+        return true;
+    }
+    if (expression.value == "+" &&
+        contractInteger(*expression.left, constant, substitutions) &&
+        contractAffine(*expression.right, base, baseOffset, substitutions)) {
+        if ((constant > 0 && baseOffset > std::numeric_limits<long long>::max() - constant) ||
+            (constant < 0 && baseOffset < std::numeric_limits<long long>::min() - constant))
+            return false;
+        subject = std::move(base);
+        offset = baseOffset + constant;
+        return true;
+    }
+    return false;
+}
+
 bool contractComparison(const ast::Expr& expression, ContractComparison& result,
                         const std::unordered_map<std::string, const ast::Expr*>& substitutions) {
     using K = ast::Expr::Kind;
@@ -357,15 +409,25 @@ bool contractComparison(const ast::Expr& expression, ContractComparison& result,
         op != "==" && op != "!=") return false;
 
     long long constant = 0;
-    if (contractInteger(*expression.right, constant, substitutions)) {
-        result.subject = contractExpressionKey(*expression.left, substitutions);
+    std::string subject;
+    long long offset = 0;
+    if (contractAffine(*expression.left, subject, offset, substitutions) &&
+        contractInteger(*expression.right, constant, substitutions)) {
+        if ((offset > 0 && constant < std::numeric_limits<long long>::min() + offset) ||
+            (offset < 0 && constant > std::numeric_limits<long long>::max() + offset))
+            return false;
+        result.subject = std::move(subject);
         result.operation = op;
-        result.value = constant;
+        result.value = constant - offset;
         return true;
     }
-    if (contractInteger(*expression.left, constant, substitutions)) {
-        result.subject = contractExpressionKey(*expression.right, substitutions);
-        result.value = constant;
+    if (contractInteger(*expression.left, constant, substitutions) &&
+        contractAffine(*expression.right, subject, offset, substitutions)) {
+        if ((offset > 0 && constant < std::numeric_limits<long long>::min() + offset) ||
+            (offset < 0 && constant > std::numeric_limits<long long>::max() + offset))
+            return false;
+        result.subject = std::move(subject);
+        result.value = constant - offset;
         if (op == ">") result.operation = "<";
         else if (op == ">=") result.operation = "<=";
         else if (op == "<") result.operation = ">";

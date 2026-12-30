@@ -1229,4 +1229,10 @@ The following are not supplied as complete features by the current SwanUI librar
 6. Forward host input events to SwanUI; do not expect the library to poll hardware itself.
 7. Treat render output as drawing commands, not as a displayed window.
 8. Check the current source and tests when documentation, examples, and compiler behavior differ.
+Sema also propagates simple affine integer bounds through expressions of the form
+`parameter + constant` and `parameter - constant`, with overflow-safe normalization.
+For example, a precondition `value > 0` proves `result + 1 > 1` when the function
+returns `value`. Conditions from both sides of an `if` are scoped to their respective
+branches; false conditions are normalized through logical negation. This remains a
+limited integer proof fragment, not general symbolic algebra.
 

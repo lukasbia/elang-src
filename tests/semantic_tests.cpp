@@ -1069,5 +1069,17 @@ int main() {
         "        return value\n");
     assert(elseBranchProvesPostcondition.ok());
 
+    auto affineIntervalContract = analyze(
+        "fn positive(value int) -> int requires value > 0 ensures result + 1 > 1\\n"
+        "    return value\\n");
+    assert(affineIntervalContract.ok());
+    auto shiftedAffineContract = analyze(
+        "fn positive(value int) -> int requires value >= 3 ensures result - 2 >= 1\\n"
+        "    return value\\n");
+    assert(shiftedAffineContract.ok());
+    auto unprovenAffineContract = analyze(
+        "fn positive(value int) -> int requires value > 0 ensures result + 1 > 2\\n"
+        "    return value\\n");
+    assert(!unprovenAffineContract.ok());
     return 0;
 }
