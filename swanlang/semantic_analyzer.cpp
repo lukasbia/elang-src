@@ -217,18 +217,18 @@ std::string contractExpressionKey(
     return key + ")";
 }
 
-bool constantContractValue(const ast::Expr& expression, bool& value) {
+bool constantContractValue(\n    const ast::Expr& expression, bool& value,\n    const std::unordered_map<std::string, const ast::Expr*>& substitutions = {}\n) {
     using K = ast::Expr::Kind;
-    if (expression.kind == K::Boolean) {
+    if (expression.kind == K::Identifier) {\n        const auto found = substitutions.find(expression.value);\n        return found != substitutions.end() && found->second &&\n               constantContractValue(*found->second, value);\n    }\n    if (expression.kind == K::Boolean) {
         value = expression.value == "true";
         return true;
     }
     if (expression.kind == K::Group && expression.left)
-        return constantContractValue(*expression.left, value);
+        return constantContractValue(*expression.left, value, substitutions);
     if (expression.kind == K::Unary && expression.left &&
         (expression.value == "not" || expression.value == "!")) {
         bool operand = false;
-        if (!constantContractValue(*expression.left, operand)) return false;
+        if (!constantContractValue(*expression.left, operand, substitutions)) return false;
         value = !operand;
         return true;
     }
@@ -265,7 +265,7 @@ bool semaProvesContract(
     const std::unordered_map<std::string, const ast::Expr*>& substitutions = {}
 ) {
     bool constant = false;
-    if (constantContractValue(goal, constant)) return constant;
+    if (constantContractValue(goal, constant, substitutions)) return constant;
     const std::string key = contractExpressionKey(goal, substitutions);
     return std::find(assumptions.begin(), assumptions.end(), key) != assumptions.end();
 }
