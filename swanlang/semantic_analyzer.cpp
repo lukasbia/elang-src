@@ -393,6 +393,8 @@ bool contractAffine(
 bool contractComparison(const ast::Expr& expression, ContractComparison& result,
                         const std::unordered_map<std::string, const ast::Expr*>& substitutions) {
     using K = ast::Expr::Kind;
+    if (expression.kind == K::Group && expression.left)
+        return contractComparison(*expression.left, result, substitutions);
     if (expression.kind == K::Unary && expression.value == "not" && expression.left) {
         if (!contractComparison(*expression.left, result, substitutions)) return false;
         if (result.operation == ">") result.operation = "<=";

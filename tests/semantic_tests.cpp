@@ -1129,5 +1129,13 @@ int main() {
         "        case _\n"
         "            return 1\n");
     assert(matchBranchProvesPostcondition.ok());
+    auto groupedBranchProvesCallRequirement = analyze(
+        "fn positive(value int) -> int requires value > 0 ensures result > 0\n"
+        "    return value\n"
+        "fn caller(value int) -> int\n"
+        "    if (value > 0)\n"
+        "        return positive(value)\n"
+        "    return 0\n");
+    assert(groupedBranchProvesCallRequirement.ok());
     return 0;
 }
