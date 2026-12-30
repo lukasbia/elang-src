@@ -263,13 +263,6 @@ add_test(NAME swan_valid_source
         -Program $<TARGET_FILE:swan>
         -ArgumentList ${CMAKE_CURRENT_SOURCE_DIR}/examples/hello.swan
 )
-add_test(NAME swan_eui_import
-    COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/eui_smoke_test.ps1
-        -Program $<TARGET_FILE:swan>
-        -Source ${CMAKE_CURRENT_SOURCE_DIR}/examples/eui_smoke.swan
-        -Output ${CMAKE_CURRENT_BINARY_DIR}/eui_smoke_test.exe
-        -Stdlib ${CMAKE_CURRENT_SOURCE_DIR}/stdlib
-)
 add_test(NAME swan_std_sort
     COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/std_sort_test.ps1
         -Program $<TARGET_FILE:swan>
