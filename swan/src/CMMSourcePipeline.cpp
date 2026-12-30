@@ -1,4 +1,4 @@
-#include "elang/cmm/SourcePipeline.hpp"
+#include "swan/cmm/SourcePipeline.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -6,7 +6,7 @@
 #include <utility>
 #include <vector>
 
-namespace elang::cmm::source {
+namespace swan::cmm::source {
 namespace {
 
 struct Delimiter {
@@ -148,7 +148,7 @@ Result Pipeline::run(const std::string& source) {
             }
         }
 
-        // Swift-style eUI attributes beginning with # are syntax,
+        // Swift-style SwanUI attributes beginning with # are syntax,
         // not comments. Preserve their marker as punctuation so the CMM
         // binding planner can still see a same-line let/var declaration.
         if (c == '#' && iseAttribute(source, offset)) {
@@ -1249,4 +1249,4 @@ const char* stageName(Stage stage) noexcept {
     return "unknown CMM source stage";
 }
 
-} // namespace elang::cmm::source
+} // namespace swan::cmm::source
