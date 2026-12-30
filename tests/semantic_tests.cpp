@@ -1180,5 +1180,9 @@ auto shiftedAffineContract = analyze(
         "fn positive(value i8) -> i8 requires value >= 3 ensures result - 2 >= 1\n"
         "    return value\n");
     assert(narrowIntegerSubtractionContract.ok());
+    auto negativeConstantAffineContract = analyze(
+        "fn bounded(value int) -> int requires value >= -1 ensures result - 1 >= -2\n"
+        "    return value\n");
+    assert(negativeConstantAffineContract.ok());
     return 0;
 }

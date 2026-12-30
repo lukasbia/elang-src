@@ -337,6 +337,17 @@ bool contractInteger(const ast::Expr& expression, long long& value,
     }
     if (expression.kind == K::Group && expression.left)
         return contractInteger(*expression.left, value, substitutions);
+    if (expression.kind == K::Unary &&
+        (expression.value == "-" || expression.value == "+") &&
+        (expression.right || expression.left)) {
+        const ast::Expr& operand = expression.right ? *expression.right : *expression.left;
+        if (!contractInteger(operand, value, substitutions)) return false;
+        if (expression.value == "-") {
+            if (value == std::numeric_limits<long long>::min()) return false;
+            value = -value;
+        }
+        return true;
+    }
     if (expression.kind != K::Integer) return false;
     try { value = std::stoll(expression.value); return true; }
     catch (...) { return false; }
