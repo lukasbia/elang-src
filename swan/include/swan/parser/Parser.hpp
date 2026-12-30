@@ -1,14 +1,14 @@
 #pragma once
 
-#include "elang/Token.hpp"
-#include "elang/parser/AST.hpp"
+#include "swan/Token.hpp"
+#include "swan/parser/AST.hpp"
 
 #include <cstddef>
 #include <memory>
 #include <string>
 #include <vector>
 
-namespace elang::parser {
+namespace swan::parser {
 
 struct Diagnostic {
     std::string message;
@@ -102,4 +102,4 @@ private:
     );
 };
 
-} // namespace elang::parser
+} // namespace swan::parser

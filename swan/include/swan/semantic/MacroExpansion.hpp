@@ -1,13 +1,13 @@
 #pragma once
 
-#include "elang/Token.hpp"
+#include "swan/Token.hpp"
 
 #include <cstddef>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
-namespace elang::macro {
+namespace swan::macro {
 
 struct Diagnostic {
     std::string message;
@@ -36,4 +36,4 @@ private:
     ExpansionLimits limits_;
 };
 
-} // namespace elang::macro
+} // namespace swan::macro

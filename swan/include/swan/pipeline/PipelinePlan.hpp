@@ -4,10 +4,10 @@
 #include <cstddef>
 #include <string_view>
 
-namespace elang::pipeline {
+namespace swan::pipeline {
 
 // Canonical target order. This is an execution contract, not a claim that
-// every stage or optimization pass is implemented or wired into elang yet.
+// every stage or optimization pass is implemented or wired into swan yet.
 enum class PlannedStage {
     CMMOperationPlanning,
     CMMLifetimeAnalysis,
@@ -95,4 +95,4 @@ static_assert(TargetPipeline.size() == 27, "compiler pipeline stage count change
 static_assert(targetOptimizationPassBudget() == 250,
               "compiler optimization budget must remain exactly 250 passes");
 
-} // namespace elang::pipeline
+} // namespace swan::pipeline

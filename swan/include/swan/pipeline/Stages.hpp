@@ -1,20 +1,20 @@
 #pragma once
-#include "elang/pipeline/Stage.hpp"
-#include "elang/frontend/SourceManager.hpp"
-#include "elang/frontend/ModuleResolver.hpp"
-#include "elang/ir/IR.hpp"
-#include "elang/hir/HIR.hpp"
-#include "elang/thir/THIR.hpp"
-#include "elang/sil/SIL.hpp"
-#include "elang/mir/MIR.hpp"
-#include "elang/cmm/CMM.hpp"
-#include "elang/linker/Linker.hpp"
+#include "swan/pipeline/Stage.hpp"
+#include "swan/frontend/SourceManager.hpp"
+#include "swan/frontend/ModuleResolver.hpp"
+#include "swan/ir/IR.hpp"
+#include "swan/hir/HIR.hpp"
+#include "swan/thir/THIR.hpp"
+#include "swan/sil/SIL.hpp"
+#include "swan/mir/MIR.hpp"
+#include "swan/cmm/CMM.hpp"
+#include "swan/linker/Linker.hpp"
 
-namespace elang::monomorphization {
+namespace swan::monomorphization {
 class Collector { public: static pipeline::StageResult run(const ir::Module& module); };
 class Specializer { public: static pipeline::StageResult run(ir::Module& module); };
 }
-namespace elang::llvm_backend {
+namespace swan::llvm_backend {
 struct LLVMModuleResult;
 struct LLVMObjectResult;
 class Generator {
@@ -43,7 +43,7 @@ public:
     );
 };
 }
-namespace elang::emitter {
+namespace swan::emitter {
 class Emitter {
 public:
     static pipeline::StageResult run();
