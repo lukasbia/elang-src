@@ -2392,7 +2392,7 @@ void SemanticAnalyzer::analyzeStatement(const ast::Stmt& statement) {
         analyzeFunction(statement);
         break;
     case K::If:
-    case K::Guard:
+    case K::Guard: {
         if (statement.condition) {
             analyzeExpression(*statement.condition);
             const auto type = inferExpressionType(*statement.condition);
@@ -2435,6 +2435,7 @@ void SemanticAnalyzer::analyzeStatement(const ast::Stmt& statement) {
                    statement.location);
         }
         break;
+    }
     case K::While:
         if (statement.condition) {
             analyzeExpression(*statement.condition);
