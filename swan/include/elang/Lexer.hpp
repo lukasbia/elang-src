@@ -1,11 +1,11 @@
 #pragma once
-#include "elang/Token.hpp"
+#include "swan/Token.hpp"
 #include <cstdint>
 #include <deque>
 #include <optional>
 #include <string>
 #include <vector>
-namespace elang {
+namespace swan {
 struct BorrowedSourceTag {};
 
 struct LexError { std::string message; SourceLocation location; std::string filename; SourceLocation endLocation; };
@@ -87,4 +87,4 @@ private:
     void finish();
     void scanUntilToken();
 };
-} // namespace elang
+} // namespace swan

@@ -4,7 +4,7 @@
 #include <string>
 #include <string_view>
 
-namespace elang {
+namespace swan {
 
 enum class TokenKind {
     EndOfFile,
@@ -135,4 +135,4 @@ struct Token {
 
 std::string_view tokenKindName(TokenKind kind) noexcept;
 
-} // namespace elang
+} // namespace swan

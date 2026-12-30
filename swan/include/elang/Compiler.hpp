@@ -1,18 +1,18 @@
 #pragma once
 
-#include "elang/hir/HIR.hpp"
-#include "elang/thir/THIR.hpp"
-#include "elang/ir/IR.hpp"
-#include "elang/ir/Optimizer.hpp"
-#include "elang/mir/MIR.hpp"
-#include "elang/cmm/CMM.hpp"
-#include "elang/sil/SIL.hpp"
+#include "swan/hir/HIR.hpp"
+#include "swan/thir/THIR.hpp"
+#include "swan/ir/IR.hpp"
+#include "swan/ir/Optimizer.hpp"
+#include "swan/mir/MIR.hpp"
+#include "swan/cmm/CMM.hpp"
+#include "swan/sil/SIL.hpp"
 
 #include <cstddef>
 #include <string>
 #include <vector>
 
-namespace elang {
+namespace swan {
 
 enum class CompilationStage {
     CMMPreprocessing,
@@ -113,4 +113,4 @@ private:
 
 const char* compilationStageName(CompilationStage stage) noexcept;
 
-} // namespace elang
+} // namespace swan
