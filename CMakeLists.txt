@@ -152,32 +152,32 @@ target_link_libraries(swan_ui_runtime PUBLIC swan_runtime)
 add_executable(swan_ui_runtime_tests tests/runtime_ui_tests.cpp)
 target_link_libraries(swan_ui_runtime_tests PRIVATE swan_ui_runtime)
 target_compile_options(swan_ui_runtime_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_ui_runtime_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_ui_runtime_tests>)
+add_test(NAME swan_ui_runtime_tests COMMAND $<TARGET_FILE:swan_ui_runtime_tests>)
 
 add_executable(swan_ui_animation_tests tests/runtime_ui_animation_tests.cpp)
 target_link_libraries(swan_ui_animation_tests PRIVATE swan_ui_runtime)
 target_compile_options(swan_ui_animation_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_ui_animation_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_ui_animation_tests>)
+add_test(NAME swan_ui_animation_tests COMMAND $<TARGET_FILE:swan_ui_animation_tests>)
 
 add_executable(swan_runtime_memory_tests tests/runtime_memory_tests.cpp)
 target_link_libraries(swan_runtime_memory_tests PRIVATE swan_runtime)
 target_compile_options(swan_runtime_memory_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_runtime_memory_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_runtime_memory_tests>)
+add_test(NAME swan_runtime_memory_tests COMMAND $<TARGET_FILE:swan_runtime_memory_tests>)
 
 add_executable(swan_runtime_api_tests tests/runtime_api_tests.cpp)
 target_link_libraries(swan_runtime_api_tests PRIVATE swan_runtime)
 target_compile_options(swan_runtime_api_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_runtime_api_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_runtime_api_tests>)
+add_test(NAME swan_runtime_api_tests COMMAND $<TARGET_FILE:swan_runtime_api_tests>)
 
 add_executable(swan_runtime_event_log_tests tests/runtime_event_log_tests.cpp)
 target_link_libraries(swan_runtime_event_log_tests PRIVATE swan_runtime)
 target_compile_options(swan_runtime_event_log_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_runtime_event_log_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_runtime_event_log_tests>)
+add_test(NAME swan_runtime_event_log_tests COMMAND $<TARGET_FILE:swan_runtime_event_log_tests>)
 
 add_executable(swan_runtime_context_tests tests/runtime_context_tests.cpp)
 target_link_libraries(swan_runtime_context_tests PRIVATE swan_runtime)
 target_compile_options(swan_runtime_context_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_runtime_context_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_runtime_context_tests>)
+add_test(NAME swan_runtime_context_tests COMMAND $<TARGET_FILE:swan_runtime_context_tests>)
 set_tests_properties(swan_runtime_context_tests PROPERTIES TIMEOUT 30)
 
 add_library(swan_lexer
@@ -239,7 +239,7 @@ target_compile_options(swan_optimizer PRIVATE -Wall -Wextra -Wpedantic)
 add_executable(swan_ir_optimizer_tests tests/ir_optimizer_tests.cpp)
 target_link_libraries(swan_ir_optimizer_tests PRIVATE swan_optimizer)
 target_compile_options(swan_ir_optimizer_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_ir_optimizer_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_ir_optimizer_tests>)
+add_test(NAME swan_ir_optimizer_tests COMMAND $<TARGET_FILE:swan_ir_optimizer_tests>)
 
 add_library(swan_compiler swanlang/compiler.cpp)
 target_include_directories(swan_compiler PUBLIC
@@ -276,17 +276,17 @@ target_compile_options(swan_compiler_tests PRIVATE -UNDEBUG)
 target_compile_definitions(swan_compiler_tests PRIVATE
     SWAN_TEST_STDLIB_DIR="${CMAKE_CURRENT_SOURCE_DIR}/stdlib"
 )
-add_test(NAME swan_compiler_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_compiler_tests>)
+add_test(NAME swan_compiler_tests COMMAND $<TARGET_FILE:swan_compiler_tests>)
 
 add_executable(swan_lexer_tests tests/lexer_tests.cpp)
 target_link_libraries(swan_lexer_tests PRIVATE swan_lexer)
 target_compile_options(swan_lexer_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_lexer_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_lexer_tests>)
+add_test(NAME swan_lexer_tests COMMAND $<TARGET_FILE:swan_lexer_tests>)
 
 add_executable(swan_semantic_tests tests/semantic_tests.cpp)
 target_link_libraries(swan_semantic_tests PRIVATE swan_semantic)
 target_compile_options(swan_semantic_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_semantic_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_semantic_tests>)
+add_test(NAME swan_semantic_tests COMMAND $<TARGET_FILE:swan_semantic_tests>)
 
 add_executable(swan_ir_tests tests/ir_tests.cpp)
 
@@ -294,61 +294,62 @@ target_link_libraries(swan_ir_tests PRIVATE swan_ir)
 
 target_compile_options(swan_ir_tests PRIVATE -UNDEBUG)
 
-add_test(NAME swan_ir_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_ir_tests>)
+add_test(NAME swan_ir_tests COMMAND $<TARGET_FILE:swan_ir_tests>)
 
 add_executable(swan_parser_smoke tests/parser_smoke.cpp)
 target_link_libraries(swan_parser_smoke PRIVATE swan_parser)
 target_compile_options(swan_parser_smoke PRIVATE -UNDEBUG)
-add_test(NAME swan_parser_smoke COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_parser_smoke>)
+add_test(NAME swan_parser_smoke COMMAND $<TARGET_FILE:swan_parser_smoke>)
 
 # Exercise the actual command-line programs, not only their underlying libraries.
 add_test(NAME swan_valid_source
-    COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1
-        -Program $<TARGET_FILE:swan>
-        -ArgumentList ${CMAKE_CURRENT_SOURCE_DIR}/examples/hello.swan
+    COMMAND $<TARGET_FILE:swan> ${CMAKE_CURRENT_SOURCE_DIR}/examples/hello.swan
 )
 add_test(NAME swan_std_sort
-    COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/std_sort_test.ps1
-        -Program $<TARGET_FILE:swan>
-        -Source ${CMAKE_CURRENT_SOURCE_DIR}/examples/std_sort.swan
-        -Output ${CMAKE_CURRENT_BINARY_DIR}/std_sort_test.exe
+    COMMAND ${CMAKE_COMMAND}
+        -DPROGRAM=$<TARGET_FILE:swan>
+        -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/examples/std_sort.swan
+        -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/std_sort_test$<TARGET_FILE_SUFFIX:swan>
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/std_sort_test.cmake
 )
 add_test(NAME swan_multiple_sources
-    COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1
-        -Program $<TARGET_FILE:swan>
-        -ArgumentList ${CMAKE_CURRENT_SOURCE_DIR}/examples/hello.swan ${CMAKE_CURRENT_SOURCE_DIR}/examples/hello.swan
+    COMMAND $<TARGET_FILE:swan> ${CMAKE_CURRENT_SOURCE_DIR}/examples/hello.swan ${CMAKE_CURRENT_SOURCE_DIR}/examples/hello.swan
 )
 add_test(NAME swan_invalid_source
-    COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_test.ps1
-        -Program $<TARGET_FILE:swan>
-        -Source ${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/invalid.swan
-        -ExpectedExit 1
+    COMMAND ${CMAKE_COMMAND}
+        -DPROGRAM=$<TARGET_FILE:swan>
+        -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/invalid.swan
+        -DEXPECTED_EXIT=1
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_test.cmake
 )
 add_test(NAME swan_missing_file
-    COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_test.ps1
-        -Program $<TARGET_FILE:swan>
-        -Source ${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/does-not-exist.swan
-        -ExpectedExit 2
+    COMMAND ${CMAKE_COMMAND}
+        -DPROGRAM=$<TARGET_FILE:swan>
+        -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/does-not-exist.swan
+        -DEXPECTED_EXIT=2
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_test.cmake
 )
 add_test(NAME swan_rejects_c_emission
-    COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_test.ps1
-        -Program $<TARGET_FILE:swan>
-        -Source --emit-c
-        -ExpectedExit 2
+    COMMAND ${CMAKE_COMMAND}
+        -DPROGRAM=$<TARGET_FILE:swan>
+        -DSOURCE=--emit-c
+        -DEXPECTED_EXIT=2
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_test.cmake
 )
-add_test(NAME swan_version COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan> -ArgumentList --version)
+add_test(NAME swan_version COMMAND $<TARGET_FILE:swan> --version)
 set_tests_properties(swan_version PROPERTIES PASS_REGULAR_EXPRESSION "swan ${SWAN_VERSION}")
-add_test(NAME swan_help COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan> -ArgumentList --help)
+add_test(NAME swan_help COMMAND $<TARGET_FILE:swan> --help)
 set_tests_properties(swan_help PROPERTIES PASS_REGULAR_EXPRESSION "Usage: swan")
-add_test(NAME swan_lex_version COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan-lex> -ArgumentList --version)
+add_test(NAME swan_lex_version COMMAND $<TARGET_FILE:swan-lex> --version)
 set_tests_properties(swan_lex_version PROPERTIES PASS_REGULAR_EXPRESSION "swan-lex ${SWAN_VERSION}")
-add_test(NAME swan_lex_help COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan-lex> -ArgumentList --help)
+add_test(NAME swan_lex_help COMMAND $<TARGET_FILE:swan-lex> --help)
 set_tests_properties(swan_lex_help PROPERTIES PASS_REGULAR_EXPRESSION "Usage: swan-lex")
 add_test(NAME swan_lex_unknown_option
-    COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_test.ps1
-        -Program $<TARGET_FILE:swan-lex>
-        -Source --unknown
-        -ExpectedExit 2
+    COMMAND ${CMAKE_COMMAND}
+        -DPROGRAM=$<TARGET_FILE:swan-lex>
+        -DSOURCE=--unknown
+        -DEXPECTED_EXIT=2
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_test.cmake
 )
 
 
@@ -448,43 +449,43 @@ target_link_libraries(swan_compiler PUBLIC swan_compiler_pipeline)
 add_executable(swan_llvm_ir_tests tests/llvm_ir_tests.cpp)
 target_link_libraries(swan_llvm_ir_tests PRIVATE swan_compiler_pipeline)
 target_compile_options(swan_llvm_ir_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_llvm_ir_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_llvm_ir_tests>)
+add_test(NAME swan_llvm_ir_tests COMMAND $<TARGET_FILE:swan_llvm_ir_tests>)
 
 
 add_executable(swan_macro_expansion_tests tests/macro_expansion_tests.cpp)
 target_link_libraries(swan_macro_expansion_tests PRIVATE swan_macro_expansion swan_parser)
 target_compile_options(swan_macro_expansion_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_macro_expansion_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_macro_expansion_tests>)
+add_test(NAME swan_macro_expansion_tests COMMAND $<TARGET_FILE:swan_macro_expansion_tests>)
 
 add_executable(swan_source_manager_tests tests/source_manager_tests.cpp)
 target_link_libraries(swan_source_manager_tests PRIVATE swan_compiler_pipeline)
 target_compile_options(swan_source_manager_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_source_manager_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_source_manager_tests>)
+add_test(NAME swan_source_manager_tests COMMAND $<TARGET_FILE:swan_source_manager_tests>)
 
 add_executable(swan_module_resolver_tests tests/module_resolver_tests.cpp)
 target_link_libraries(swan_module_resolver_tests PRIVATE swan_compiler_pipeline)
 target_compile_options(swan_module_resolver_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_module_resolver_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_module_resolver_tests>)
+add_test(NAME swan_module_resolver_tests COMMAND $<TARGET_FILE:swan_module_resolver_tests>)
 
 add_executable(swan_monomorphization_tests tests/monomorphization_tests.cpp)
 target_link_libraries(swan_monomorphization_tests PRIVATE swan_compiler_pipeline)
 target_compile_options(swan_monomorphization_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_monomorphization_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_monomorphization_tests>)
+add_test(NAME swan_monomorphization_tests COMMAND $<TARGET_FILE:swan_monomorphization_tests>)
 
 add_executable(swan_sil_optimizer_tests tests/sil_optimizer_tests.cpp)
 target_link_libraries(swan_sil_optimizer_tests PRIVATE swan_sil_optimizer)
 target_compile_options(swan_sil_optimizer_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_sil_optimizer_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_sil_optimizer_tests>)
+add_test(NAME swan_sil_optimizer_tests COMMAND $<TARGET_FILE:swan_sil_optimizer_tests>)
 
 add_executable(swan_mir_tests tests/mir_tests.cpp)
 target_link_libraries(swan_mir_tests PRIVATE swan_compiler_pipeline)
 target_compile_options(swan_mir_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_mir_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_mir_tests>)
+add_test(NAME swan_mir_tests COMMAND $<TARGET_FILE:swan_mir_tests>)
 
 add_executable(swan_compiler_pipeline_tests tests/pipeline_skeleton_tests.cpp)
 target_link_libraries(swan_compiler_pipeline_tests PRIVATE swan_compiler_pipeline swan_semantic)
 target_compile_options(swan_compiler_pipeline_tests PRIVATE -UNDEBUG)
-add_test(NAME swan_compiler_pipeline_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_compiler_pipeline_tests>)
+add_test(NAME swan_compiler_pipeline_tests COMMAND $<TARGET_FILE:swan_compiler_pipeline_tests>)
 
 install(TARGETS swan_sil_optimizer swan_compiler_pipeline
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
