@@ -6,7 +6,7 @@
 
 int main() {
     uint8_t bytes[128]{};
-    SwanEventLog log{};
+    eEventLog log{};
     e_event_log_init(&log, bytes, sizeof(bytes));
 
     assert(e_event_log_append_empty(&log) == 0);
@@ -21,8 +21,8 @@ int main() {
     assert(e_event_log_append_tick(&log, 42) == 0);
     assert(e_event_log_append_quit(&log) == 0);
 
-    SwanEventIterator it{};
-    SwanEventView event{};
+    eEventIterator it{};
+    eEventView event{};
     e_event_iterator_init(&it, bytes, log.size);
     assert(e_event_iterator_next(&it, &event) == 1 && event.tag == SWAN_EVENT_EMPTY);
     assert(e_event_iterator_next(&it, &event) == 1 && event.tag == SWAN_EVENT_WORD);
@@ -35,7 +35,7 @@ int main() {
     assert(e_event_iterator_next(&it, &event) == 1 && event.tag == SWAN_EVENT_QUIT);
     assert(e_event_iterator_next(&it, &event) == 0);
 
-    SwanEventIterator truncated{};
+    eEventIterator truncated{};
     e_event_iterator_init(&truncated, bytes + 1, 6);
     assert(e_event_iterator_next(&truncated, &event) == -1);
     assert(truncated.offset == 0);
@@ -61,7 +61,7 @@ int main() {
     assert(truncated.offset == 0);
 
     uint8_t tiny[1]{};
-    SwanEventLog limited{};
+    eEventLog limited{};
     e_event_log_init(&limited, tiny, sizeof(tiny));
     assert(e_event_log_append_empty(&limited) == 0);
     assert(e_event_log_append_quit(&limited) == -1);
