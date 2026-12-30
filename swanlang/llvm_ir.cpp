@@ -259,7 +259,7 @@ LLVMModuleResult IRGenerator::generate(const ir::Module& src) const {
   auto* failureBlock = llvm::BasicBlock::Create(c, "array.bounds.failure", function);
   builder.CreateCondBr(inBounds, accessBlock, failureBlock);
   builder.SetInsertPoint(failureBlock);
-  auto* trap = m.getOrInsertFunction("llvm.trap", llvm::FunctionType::get(llvm::Type::getVoidTy(c), false));
+  llvm::FunctionCallee trap = m.getOrInsertFunction("llvm.trap", llvm::FunctionType::get(llvm::Type::getVoidTy(c), false));
   builder.CreateCall(trap);
   builder.CreateUnreachable();
   builder.SetInsertPoint(accessBlock);
@@ -745,7 +745,7 @@ LLVMModuleResult IRGenerator::generate(const ir::Module& src) const {
     auto* failureBlock = llvm::BasicBlock::Create(c, "stack.array.bounds.failure", function);
     builder.CreateCondBr(inBounds, accessBlock, failureBlock);
     builder.SetInsertPoint(failureBlock);
-    auto* trap = m.getOrInsertFunction("llvm.trap", llvm::FunctionType::get(llvm::Type::getVoidTy(c), false));
+    llvm::FunctionCallee trap = m.getOrInsertFunction("llvm.trap", llvm::FunctionType::get(llvm::Type::getVoidTy(c), false));
     builder.CreateCall(trap);
     builder.CreateUnreachable();
     builder.SetInsertPoint(accessBlock);
@@ -1221,7 +1221,7 @@ LLVMModuleResult IRGenerator::generate(const ir::Module& src) const {
          auto* failureBlock = llvm::BasicBlock::Create(c, "array.null.failure", function);
          b.CreateCondBr(nonNull, headerBlock, failureBlock);
          b.SetInsertPoint(failureBlock);
-         auto* trap = m.getOrInsertFunction("llvm.trap", llvm::FunctionType::get(llvm::Type::getVoidTy(c), false));
+         llvm::FunctionCallee trap = m.getOrInsertFunction("llvm.trap", llvm::FunctionType::get(llvm::Type::getVoidTy(c), false));
          b.CreateCall(trap);
          b.CreateUnreachable();
          b.SetInsertPoint(headerBlock);
@@ -1310,7 +1310,7 @@ LLVMModuleResult IRGenerator::generate(const ir::Module& src) const {
          auto* failureBlock = llvm::BasicBlock::Create(c, "array.null.failure", function);
          b.CreateCondBr(nonNull, headerBlock, failureBlock);
          b.SetInsertPoint(failureBlock);
-         auto* trap = m.getOrInsertFunction("llvm.trap", llvm::FunctionType::get(llvm::Type::getVoidTy(c), false));
+         llvm::FunctionCallee trap = m.getOrInsertFunction("llvm.trap", llvm::FunctionType::get(llvm::Type::getVoidTy(c), false));
          b.CreateCall(trap);
          b.CreateUnreachable();
          b.SetInsertPoint(headerBlock);
