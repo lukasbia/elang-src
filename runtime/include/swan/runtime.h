@@ -10,7 +10,7 @@ extern "C" {
 #define SWAN_NORETURN _Noreturn
 #endif
 
-typedef struct eMemoryStats {
+typedef struct SwanMemoryStats {
     uint64_t live_bytes;
     uint64_t live_objects;
     uint64_t peak_bytes;
@@ -18,9 +18,11 @@ typedef struct eMemoryStats {
     uint64_t allocation_failures;
     uint64_t invalid_reference_operations;
     uint64_t reference_overflows;
-} eMemoryStats;
+} SwanMemoryStats;
+/* Backward-compatible name retained for existing runtime clients. */
+typedef SwanMemoryStats eMemoryStats;
 
-void __swan_memory_stats(eMemoryStats* output);
+void __swan_memory_stats(SwanMemoryStats* output);
 void __swan_memory_stats_reset_peak(void);
 uint64_t __swan_monotonic_time_ns(void);
 
