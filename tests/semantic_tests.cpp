@@ -990,6 +990,11 @@ int main() {
         "fn invalid(value int) -> int ensures result > 0\\n"
         "    return value\\n");
     assert(!unprovenPostcondition.ok());
+    auto substitutedConstantContract = analyze(
+        "fn positive(value int) -> int requires value > 0 ensures result > 0\\n"
+        "    return value\\n"
+        "let value int = positive(1)\\n");
+    assert(substitutedConstantContract.ok());
     auto constantContract = analyze(
         "fn always_positive() -> int requires 2 > 0 ensures result > 0\\n"
         "    return 1\\n"
