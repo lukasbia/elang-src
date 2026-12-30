@@ -1,4 +1,4 @@
-#include "elang/semantic/SemanticAnalyzer.hpp"
+#include "swan/semantic/SemanticAnalyzer.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -8,7 +8,7 @@
 #include <unordered_set>
 #include <utility>
 
-namespace elang::semantic {
+namespace swan::semantic {
 
 namespace {
 bool integerTypeName(const std::string& type) {
@@ -2449,4 +2449,4 @@ AnalysisResult SemanticAnalyzer::analyze(const ast::Program& program) {
     return {diagnostics_, symbolsDeclared_, scopes_.size(), std::move(model_)};
 }
 
-} // namespace elang::semantic
+} // namespace swan::semantic

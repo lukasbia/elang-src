@@ -1,4 +1,4 @@
-#include "elang/frontend/ModuleResolver.hpp"
+#include "swan/frontend/ModuleResolver.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -7,7 +7,7 @@
 
 #include <stdexcept>
 
-namespace elang::frontend {
+namespace swan::frontend {
 
 SourceFileId SourceManager::addSource(
     std::string name,
@@ -79,9 +79,9 @@ pipeline::StageResult SourceManager::run() {
     return result;
 }
 
-} // namespace elang::frontend
+} // namespace swan::frontend
 
-namespace elang::frontend {
+namespace swan::frontend {
 
 ModuleResolver::ModuleResolver(const SourceManager& sources) noexcept
     : sources_(sources) {}
@@ -99,7 +99,7 @@ std::string ModuleResolver::normalizeModuleName(const std::string& input) {
     }
     if (prefix != 0) name.erase(0, prefix);
     if (name.size() >= 5 &&
-        name.compare(name.size() - 5, 5, ".e") == 0) {
+        name.compare(name.size() - 5, 5, ".swan") == 0) {
         name.resize(name.size() - 5);
     }
     return name;
@@ -239,4 +239,4 @@ pipeline::StageResult ModuleResolver::run() {
     return result;
 }
 
-} // namespace elang::frontend
+} // namespace swan::frontend
