@@ -1,11 +1,11 @@
-#include "elang/sil/SIL.hpp"
-#include "elang/ir/IR.hpp"
+#include "swan/sil/SIL.hpp"
+#include "swan/ir/IR.hpp"
 #include <cassert>
 #include <algorithm>
 #include <utility>
 #include <vector>
 
-using namespace elang::sil;
+using namespace swan::sil;
 
 static Type i64() { return {TypeKind::Int, "i64"}; }
 static Type boolean() { return {TypeKind::Bool, "bool"}; }
@@ -384,30 +384,30 @@ static void booleanConstantsAreFolded() {
 
 
 static void overloadedOperatorsRemainEffectful() {
-    elang::ir::Module source;
-    elang::ir::Function function;
+    swan::ir::Module source;
+    swan::ir::Function function;
     function.name = "overloaded_operator_effects";
-    function.returnType = {elang::ir::TypeKind::Int, "i64"};
+    function.returnType = {swan::ir::TypeKind::Int, "i64"};
     for (std::uint32_t value = 1; value <= 2; ++value) {
-        elang::ir::Parameter parameter;
+        swan::ir::Parameter parameter;
         parameter.value = value;
         parameter.name = "p" + std::to_string(value);
-        parameter.type = {elang::ir::TypeKind::Int, "i64"};
+        parameter.type = {swan::ir::TypeKind::Int, "i64"};
         function.parameters.push_back(parameter);
     }
-    elang::ir::BasicBlock block;
+    swan::ir::BasicBlock block;
     block.id = 1;
     for (std::uint32_t result = 3; result <= 4; ++result) {
-        elang::ir::Instruction operation;
-        operation.opcode = elang::ir::Opcode::Binary;
+        swan::ir::Instruction operation;
+        operation.opcode = swan::ir::Opcode::Binary;
         operation.result = result;
-        operation.type = {elang::ir::TypeKind::Int, "i64"};
+        operation.type = {swan::ir::TypeKind::Int, "i64"};
         operation.text = "+";
         operation.operands = {1, 2};
         operation.symbol = 77;
         block.instructions.push_back(operation);
     }
-    block.terminator.kind = elang::ir::Terminator::Kind::Return;
+    block.terminator.kind = swan::ir::Terminator::Kind::Return;
     block.terminator.value = 4;
     function.blocks.push_back(block);
     source.functions.push_back(function);
@@ -872,31 +872,31 @@ static void deadCodeChains() {
 
 
 static void irToSilGeneration() {
-    elang::ir::Module source;
-    elang::ir::Function function;
+    swan::ir::Module source;
+    swan::ir::Function function;
     function.name = "generated";
-    function.returnType = {elang::ir::TypeKind::Int, "i64"};
+    function.returnType = {swan::ir::TypeKind::Int, "i64"};
     function.parameters.push_back(
-        {1, elang::ir::InvalidSymbol, "unused", {elang::ir::TypeKind::Int, "i64"}});
-    elang::ir::BasicBlock block;
+        {1, swan::ir::InvalidSymbol, "unused", {swan::ir::TypeKind::Int, "i64"}});
+    swan::ir::BasicBlock block;
     block.id = 1;
     block.name = "entry";
-    elang::ir::Instruction left;
-    left.opcode = elang::ir::Opcode::Constant;
+    swan::ir::Instruction left;
+    left.opcode = swan::ir::Opcode::Constant;
     left.result = 2;
-    left.type = {elang::ir::TypeKind::Int, "i64"};
+    left.type = {swan::ir::TypeKind::Int, "i64"};
     left.text = "20";
-    elang::ir::Instruction right = left;
+    swan::ir::Instruction right = left;
     right.result = 3;
     right.text = "22";
-    elang::ir::Instruction add;
-    add.opcode = elang::ir::Opcode::Binary;
+    swan::ir::Instruction add;
+    add.opcode = swan::ir::Opcode::Binary;
     add.result = 4;
-    add.type = {elang::ir::TypeKind::Int, "i64"};
+    add.type = {swan::ir::TypeKind::Int, "i64"};
     add.text = "+";
     add.operands = {2, 3};
     block.instructions = {left, right, add};
-    block.terminator.kind = elang::ir::Terminator::Kind::Return;
+    block.terminator.kind = swan::ir::Terminator::Kind::Return;
     block.terminator.value = 4;
     function.blocks.push_back(block);
     source.functions.push_back(function);
@@ -935,7 +935,7 @@ static void irToSilGeneration() {
     assert(source.functions[0].blocks.size() == 1);
     assert(source.functions[0].blocks[0].instructions.size() == 1);
     const auto& materialized = source.functions[0].blocks[0].instructions.front();
-    assert(materialized.opcode == elang::ir::Opcode::Constant);
+    assert(materialized.opcode == swan::ir::Opcode::Constant);
     assert(materialized.result == 4);
     assert(materialized.text == "42");
     assert(materialized.location.line == 9);
@@ -943,21 +943,21 @@ static void irToSilGeneration() {
 
     // Non-result side effects keep their storage provenance and source
     // location through the same round trip.
-    elang::ir::Module storeSource;
-    elang::ir::Function storeFunction;
+    swan::ir::Module storeSource;
+    swan::ir::Function storeFunction;
     storeFunction.symbol = 101;
     storeFunction.name = "store_metadata";
-    storeFunction.returnType = {elang::ir::TypeKind::Void, "void"};
+    storeFunction.returnType = {swan::ir::TypeKind::Void, "void"};
     storeFunction.parameters = {
-        {1, 201, "address", {elang::ir::TypeKind::Pointer, "i64*"}},
-        {2, 202, "value", {elang::ir::TypeKind::Int, "i64"}}
+        {1, 201, "address", {swan::ir::TypeKind::Pointer, "i64*"}},
+        {2, 202, "value", {swan::ir::TypeKind::Int, "i64"}}
     };
-    elang::ir::BasicBlock storeBlock;
+    swan::ir::BasicBlock storeBlock;
     storeBlock.id = 1;
     storeBlock.name = "entry";
-    elang::ir::Instruction storeInstruction;
-    storeInstruction.opcode = elang::ir::Opcode::Store;
-    storeInstruction.type = {elang::ir::TypeKind::Void, "void"};
+    swan::ir::Instruction storeInstruction;
+    storeInstruction.opcode = swan::ir::Opcode::Store;
+    storeInstruction.type = {swan::ir::TypeKind::Void, "void"};
     storeInstruction.operands = {1, 2};
     storeInstruction.text = "store";
     storeInstruction.storageSymbol = 303;
@@ -967,7 +967,7 @@ static void irToSilGeneration() {
     secondStore.storageSymbol = 304;
     secondStore.location.line = 18;
     storeBlock.instructions.push_back(secondStore);
-    storeBlock.terminator.kind = elang::ir::Terminator::Kind::Return;
+    storeBlock.terminator.kind = swan::ir::Terminator::Kind::Return;
     storeFunction.blocks.push_back(storeBlock);
     storeSource.functions.push_back(storeFunction);
 
@@ -999,33 +999,33 @@ static void irToSilGeneration() {
     assert(Generator::applyToIR(storeSIL, storeSource).ready());
     const auto& preservedStores = storeSource.functions[0].blocks[0].instructions;
     assert(preservedStores.size() == 2);
-    assert(preservedStores[0].opcode == elang::ir::Opcode::Store);
+    assert(preservedStores[0].opcode == swan::ir::Opcode::Store);
     assert(preservedStores[0].storageSymbol == 303);
     assert(preservedStores[0].location.line == 17);
     assert(preservedStores[1].storageSymbol == 304);
     assert(preservedStores[1].location.line == 18);
 
-    elang::ir::Module overloadedSource;
-    elang::ir::Function overloadedFunction;
+    swan::ir::Module overloadedSource;
+    swan::ir::Function overloadedFunction;
     overloadedFunction.symbol = 104;
     overloadedFunction.name = "overloaded_operator_effect";
-    overloadedFunction.returnType = {elang::ir::TypeKind::Int, "i64"};
+    overloadedFunction.returnType = {swan::ir::TypeKind::Int, "i64"};
     overloadedFunction.parameters = {
-        {1, 401, "left", {elang::ir::TypeKind::Int, "i64"}},
-        {2, 402, "right", {elang::ir::TypeKind::Int, "i64"}}
+        {1, 401, "left", {swan::ir::TypeKind::Int, "i64"}},
+        {2, 402, "right", {swan::ir::TypeKind::Int, "i64"}}
     };
-    elang::ir::BasicBlock overloadedBlock;
+    swan::ir::BasicBlock overloadedBlock;
     overloadedBlock.id = 1;
     overloadedBlock.name = "entry";
-    elang::ir::Instruction overloadedBinary;
-    overloadedBinary.opcode = elang::ir::Opcode::Binary;
+    swan::ir::Instruction overloadedBinary;
+    overloadedBinary.opcode = swan::ir::Opcode::Binary;
     overloadedBinary.result = 3;
-    overloadedBinary.type = {elang::ir::TypeKind::Int, "i64"};
+    overloadedBinary.type = {swan::ir::TypeKind::Int, "i64"};
     overloadedBinary.operands = {1, 2};
     overloadedBinary.text = "+";
     overloadedBinary.symbol = 505;
     overloadedBlock.instructions.push_back(overloadedBinary);
-    overloadedBlock.terminator.kind = elang::ir::Terminator::Kind::Return;
+    overloadedBlock.terminator.kind = swan::ir::Terminator::Kind::Return;
     overloadedBlock.terminator.value = 3;
     overloadedFunction.blocks.push_back(overloadedBlock);
     overloadedSource.functions.push_back(overloadedFunction);
@@ -1042,7 +1042,7 @@ static void irToSilGeneration() {
     trappingSource.functions[0].symbol = 105;
     trappingSource.functions[0].name = "trapping_division";
     trappingSource.functions[0].blocks[0].instructions[0].symbol =
-        elang::ir::InvalidSymbol;
+        swan::ir::InvalidSymbol;
     trappingSource.functions[0].blocks[0].instructions[0].text = "/";
     Module trappingSIL;
     assert(Generator::run(trappingSource, trappingSIL).ready());
@@ -1055,43 +1055,43 @@ static void irToSilGeneration() {
 
     // Branch folding and unreachable-block removal also flow back into the
     // IR CFG consumed by MIR construction.
-    elang::ir::Module cfgSource;
-    elang::ir::Function cfgFunction;
+    swan::ir::Module cfgSource;
+    swan::ir::Function cfgFunction;
     cfgFunction.symbol = 102;
     cfgFunction.name = "materialized_cfg";
-    cfgFunction.returnType = {elang::ir::TypeKind::Int, "i64"};
-    elang::ir::BasicBlock entry;
+    cfgFunction.returnType = {swan::ir::TypeKind::Int, "i64"};
+    swan::ir::BasicBlock entry;
     entry.id = 1;
     entry.name = "entry";
-    elang::ir::Instruction condition;
-    condition.opcode = elang::ir::Opcode::Constant;
+    swan::ir::Instruction condition;
+    condition.opcode = swan::ir::Opcode::Constant;
     condition.result = 1;
-    condition.type = {elang::ir::TypeKind::Bool, "bool"};
+    condition.type = {swan::ir::TypeKind::Bool, "bool"};
     condition.text = "true";
     entry.instructions.push_back(condition);
-    entry.terminator.kind = elang::ir::Terminator::Kind::ConditionalBranch;
+    entry.terminator.kind = swan::ir::Terminator::Kind::ConditionalBranch;
     entry.terminator.condition = 1;
     entry.terminator.first = 2;
     entry.terminator.second = 3;
-    elang::ir::BasicBlock selected;
+    swan::ir::BasicBlock selected;
     selected.id = 2;
     selected.name = "selected";
-    elang::ir::Instruction selectedValue;
-    selectedValue.opcode = elang::ir::Opcode::Constant;
+    swan::ir::Instruction selectedValue;
+    selectedValue.opcode = swan::ir::Opcode::Constant;
     selectedValue.result = 2;
-    selectedValue.type = {elang::ir::TypeKind::Int, "i64"};
+    selectedValue.type = {swan::ir::TypeKind::Int, "i64"};
     selectedValue.text = "7";
     selected.instructions.push_back(selectedValue);
-    selected.terminator.kind = elang::ir::Terminator::Kind::Return;
+    selected.terminator.kind = swan::ir::Terminator::Kind::Return;
     selected.terminator.value = 2;
-    elang::ir::BasicBlock discarded;
+    swan::ir::BasicBlock discarded;
     discarded.id = 3;
     discarded.name = "discarded";
-    elang::ir::Instruction discardedValue = selectedValue;
+    swan::ir::Instruction discardedValue = selectedValue;
     discardedValue.result = 3;
     discardedValue.text = "9";
     discarded.instructions.push_back(discardedValue);
-    discarded.terminator.kind = elang::ir::Terminator::Kind::Return;
+    discarded.terminator.kind = swan::ir::Terminator::Kind::Return;
     discarded.terminator.value = 3;
     cfgFunction.blocks = {entry, selected, discarded};
     cfgSource.functions.push_back(cfgFunction);
@@ -1103,7 +1103,7 @@ static void irToSilGeneration() {
     assert(Generator::applyToIR(cfgSIL, cfgSource).ready());
     assert(cfgSource.functions[0].blocks.size() == 2);
     assert(cfgSource.functions[0].blocks[0].terminator.kind ==
-           elang::ir::Terminator::Kind::Branch);
+           swan::ir::Terminator::Kind::Branch);
     assert(cfgSource.functions[0].blocks[0].terminator.first == 2);
     assert(cfgSource.functions[0].blocks[1].id == 2);
 }
@@ -1432,28 +1432,28 @@ static void redundantCastElimination() {
 
 
 static void iteratorProtocolEffectsArePreserved() {
-    elang::ir::Module source;
-    elang::ir::Function function;
+    swan::ir::Module source;
+    swan::ir::Function function;
     function.name = "iterator_protocol_effects";
-    function.returnType = {elang::ir::TypeKind::Void, "void"};
-    elang::ir::Parameter iterator;
+    function.returnType = {swan::ir::TypeKind::Void, "void"};
+    swan::ir::Parameter iterator;
     iterator.value = 1;
     iterator.name = "iterator";
-    iterator.type = {elang::ir::TypeKind::Iterator, "Iterator<i64>"};
+    iterator.type = {swan::ir::TypeKind::Iterator, "Iterator<i64>"};
     function.parameters.push_back(iterator);
 
-    elang::ir::BasicBlock block;
+    swan::ir::BasicBlock block;
     block.id = 1;
-    elang::ir::Instruction hasNext;
-    hasNext.opcode = elang::ir::Opcode::IteratorHasNext;
+    swan::ir::Instruction hasNext;
+    hasNext.opcode = swan::ir::Opcode::IteratorHasNext;
     hasNext.result = 2;
-    hasNext.type = {elang::ir::TypeKind::Bool, "bool"};
+    hasNext.type = {swan::ir::TypeKind::Bool, "bool"};
     hasNext.operands = {1};
     block.instructions.push_back(hasNext);
     auto repeatedHasNext = hasNext;
     repeatedHasNext.result = 3;
     block.instructions.push_back(repeatedHasNext);
-    block.terminator.kind = elang::ir::Terminator::Kind::Return;
+    block.terminator.kind = swan::ir::Terminator::Kind::Return;
     function.blocks.push_back(block);
     source.functions.push_back(function);
 
@@ -1590,38 +1590,38 @@ static void unaryIntegerIdentityIsRemoved() {
 }
 
 static void typedThirSignatureValidation() {
-    elang::thir::Module typed;
+    swan::thir::Module typed;
     typed.root = 1;
     typed.source.root = 1;
-    elang::hir::Node root;
+    swan::hir::Node root;
     root.id = 1;
-    root.kind = elang::hir::NodeKind::Program;
-    elang::hir::Node declaration;
+    root.kind = swan::hir::NodeKind::Program;
+    swan::hir::Node declaration;
     declaration.id = 2;
-    declaration.kind = elang::hir::NodeKind::Function;
+    declaration.kind = swan::hir::NodeKind::Function;
     declaration.name = "typed_entry";
     typed.source.nodes = {root, declaration};
-    typed.nodes = {elang::thir::TypedNode{1}, elang::thir::TypedNode{2}};
+    typed.nodes = {swan::thir::TypedNode{1}, swan::thir::TypedNode{2}};
     typed.nodes[1].hasSymbol = true;
     typed.nodes[1].symbol = 77;
     typed.nodes[1].hasType = true;
-    typed.nodes[1].type = {"Void", elang::thir::TypeCategory::Void};
+    typed.nodes[1].type = {"Void", swan::thir::TypeCategory::Void};
     typed.nodes[1].parameters = {88};
     typed.nodes[1].parameterTypes = {
-        {"Int", elang::thir::TypeCategory::Integer}
+        {"Int", swan::thir::TypeCategory::Integer}
     };
 
-    elang::ir::Module source;
-    elang::ir::Function function;
+    swan::ir::Module source;
+    swan::ir::Function function;
     function.symbol = 77;
     function.name = "typed_entry";
-    function.returnType = {elang::ir::TypeKind::Void, "Void"};
+    function.returnType = {swan::ir::TypeKind::Void, "Void"};
     function.parameters.push_back(
-        {1, 88, "input", {elang::ir::TypeKind::Int, "Int"}});
-    elang::ir::BasicBlock entry;
+        {1, 88, "input", {swan::ir::TypeKind::Int, "Int"}});
+    swan::ir::BasicBlock entry;
     entry.id = 1;
     entry.name = "entry";
-    entry.terminator.kind = elang::ir::Terminator::Kind::Return;
+    entry.terminator.kind = swan::ir::Terminator::Kind::Return;
     function.blocks.push_back(entry);
     source.functions.push_back(function);
 
@@ -1630,24 +1630,24 @@ static void typedThirSignatureValidation() {
     assert(generated.functions.size() == 1);
 
     typed.nodes[1].parameterTypes[0] =
-        {"Array<Int>", elang::thir::TypeCategory::Array};
+        {"Array<Int>", swan::thir::TypeCategory::Array};
     source.functions[0].parameters[0].type =
-        {elang::ir::TypeKind::Array, "Int"};
+        {swan::ir::TypeKind::Array, "Int"};
     assert(Generator::run(typed, source, generated).ready());
 
-    const std::vector<std::pair<elang::thir::Type, elang::ir::Type>> compoundTypes = {
-        {{"Task<Int>", elang::thir::TypeCategory::Task},
-         {elang::ir::TypeKind::Task, "Int"}},
-        {{"Iterator<Int>", elang::thir::TypeCategory::Iterator},
-         {elang::ir::TypeKind::Iterator, "Int"}},
-        {{"Int*", elang::thir::TypeCategory::Pointer},
-         {elang::ir::TypeKind::Pointer, "Int"}},
-        {{"Function<Int>", elang::thir::TypeCategory::Function},
-         {elang::ir::TypeKind::Pointer, "Function<Int>"}},
-        {{"Tuple<Int,Int>", elang::thir::TypeCategory::Tuple},
-         {elang::ir::TypeKind::Aggregate, "Tuple<Int,Int>"}},
-        {{"Color", elang::thir::TypeCategory::Aggregate},
-         {elang::ir::TypeKind::Enum, "Color"}}
+    const std::vector<std::pair<swan::thir::Type, swan::ir::Type>> compoundTypes = {
+        {{"Task<Int>", swan::thir::TypeCategory::Task},
+         {swan::ir::TypeKind::Task, "Int"}},
+        {{"Iterator<Int>", swan::thir::TypeCategory::Iterator},
+         {swan::ir::TypeKind::Iterator, "Int"}},
+        {{"Int*", swan::thir::TypeCategory::Pointer},
+         {swan::ir::TypeKind::Pointer, "Int"}},
+        {{"Function<Int>", swan::thir::TypeCategory::Function},
+         {swan::ir::TypeKind::Pointer, "Function<Int>"}},
+        {{"Tuple<Int,Int>", swan::thir::TypeCategory::Tuple},
+         {swan::ir::TypeKind::Aggregate, "Tuple<Int,Int>"}},
+        {{"Color", swan::thir::TypeCategory::Aggregate},
+         {swan::ir::TypeKind::Enum, "Color"}}
     };
     for (const auto& typeCase : compoundTypes) {
         typed.nodes[1].parameterTypes[0] = typeCase.first;
@@ -1655,18 +1655,18 @@ static void typedThirSignatureValidation() {
         assert(Generator::run(typed, source, generated).ready());
     }
     typed.nodes[1].parameterTypes[0] =
-        {"Int", elang::thir::TypeCategory::Integer};
+        {"Int", swan::thir::TypeCategory::Integer};
     source.functions[0].parameters[0].type =
-        {elang::ir::TypeKind::Int, "Int"};
+        {swan::ir::TypeKind::Int, "Int"};
 
-    typed.nodes[1].type = {"Bool", elang::thir::TypeCategory::Boolean};
+    typed.nodes[1].type = {"Bool", swan::thir::TypeCategory::Boolean};
     const auto returnMismatch = Generator::run(typed, source, generated);
     assert(!returnMismatch.ready());
     assert(!returnMismatch.diagnostics.empty());
 
-    typed.nodes[1].type = {"Void", elang::thir::TypeCategory::Void};
+    typed.nodes[1].type = {"Void", swan::thir::TypeCategory::Void};
     typed.nodes[1].parameterTypes[0] =
-        {"Bool", elang::thir::TypeCategory::Boolean};
+        {"Bool", swan::thir::TypeCategory::Boolean};
     const auto parameterMismatch = Generator::run(typed, source, generated);
     assert(!parameterMismatch.ready());
     assert(!parameterMismatch.diagnostics.empty());
@@ -1688,15 +1688,15 @@ static void typedThirSignatureValidation() {
     source.functions[0].isGenericTemplate = false;
     source.functions[0].external = true;
     source.functions[0].parameters[0].type =
-        {elang::ir::TypeKind::Int, "Int"};
+        {swan::ir::TypeKind::Int, "Int"};
     typed.nodes[1].parameterTypes[0] =
-        {"Bool", elang::thir::TypeCategory::Boolean};
+        {"Bool", swan::thir::TypeCategory::Boolean};
     const auto externalMismatch = Generator::run(typed, source, generated);
     assert(!externalMismatch.ready());
     assert(!externalMismatch.diagnostics.empty());
 
     typed.nodes[1].parameterTypes[0] =
-        {"Int", elang::thir::TypeCategory::Integer};
+        {"Int", swan::thir::TypeCategory::Integer};
     assert(Generator::run(typed, source, generated).ready());
     assert(generated.functions.empty());
 }

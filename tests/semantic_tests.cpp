@@ -1,17 +1,17 @@
-#include "elang/Lexer.hpp"
-#include "elang/parser/Parser.hpp"
-#include "elang/semantic/SemanticAnalyzer.hpp"
+#include "swan/Lexer.hpp"
+#include "swan/parser/Parser.hpp"
+#include "swan/semantic/SemanticAnalyzer.hpp"
 
 #include <cassert>
 #include <cstdio>
 #include <string>
 #include <utility>
 
-static elang::semantic::AnalysisResult analyze(const std::string& source) {
-    elang::Lexer lexer(source, "semantic-test.e");
+static swan::semantic::AnalysisResult analyze(const std::string& source) {
+    swan::Lexer lexer(source, "semantic-test.swan");
     auto lexed = lexer.tokenize();
     assert(lexed.ok());
-    elang::parser::Parser parser(std::move(lexed.tokens));
+    swan::parser::Parser parser(std::move(lexed.tokens));
     auto parsed = parser.parse();
     if (!parsed.ok()) {
         std::fprintf(stderr, "source under test:\n%s\n", source.c_str());
@@ -21,7 +21,7 @@ static elang::semantic::AnalysisResult analyze(const std::string& source) {
                          diagnostic.message.c_str());
     }
     assert(parsed.ok());
-    elang::semantic::SemanticAnalyzer analyzer;
+    swan::semantic::SemanticAnalyzer analyzer;
     return analyzer.analyze(parsed);
 }
 
@@ -439,7 +439,7 @@ int main() {
     bool loopPatternKindsValid = false;
     for (const auto& symbol : tuplePatternLoop.model.symbols) {
         if (symbol.name == "value")
-            loopPatternKindsValid = symbol.kind == elang::semantic::SymbolKind::LoopVariable;
+            loopPatternKindsValid = symbol.kind == swan::semantic::SymbolKind::LoopVariable;
     }
     assert(loopPatternKindsValid);
     auto nestedArrayPatternLoop = analyze(

@@ -1,15 +1,15 @@
-#include "elang/frontend/SourceManager.hpp"
+#include "swan/frontend/SourceManager.hpp"
 
 #include <cassert>
 #include <stdexcept>
 #include <string>
 
 int main() {
-    using namespace elang::frontend;
+    using namespace swan::frontend;
 
     SourceManager sources;
     const SourceFileId first = sources.addSource(
-        "main.e",
+        "main.swan",
         "fn main()\n    log: \"hello\"\r\n\n"
     );
     assert(first.valid());
@@ -17,9 +17,9 @@ int main() {
 
     const SourceFile* file = sources.getSource(first);
     assert(file != nullptr);
-    assert(file->name == "main.e");
-    assert(sources.findSource("main.e") == file);
-    assert(sources.findSource("missing.e") == nullptr);
+    assert(file->name == "main.swan");
+    assert(sources.findSource("main.swan") == file);
+    assert(sources.findSource("missing.swan") == nullptr);
 
     const auto start = sources.getLocation(first, 0);
     assert(start && start->line == 1 && start->column == 1);
@@ -37,14 +37,14 @@ int main() {
     assert(!sources.slice({first, 9, 2}));
     assert(!sources.slice({first, 0, file->contents.size() + 1}));
 
-    const SourceFileId second = sources.addSource("empty.e", "");
+    const SourceFileId second = sources.addSource("empty.swan", "");
     assert(second.value == first.value + 1);
     assert(sources.getSource(second)->lineStarts.size() == 1);
     assert(sources.getLocation(second, 0)->line == 1);
 
     bool duplicateRejected = false;
     try {
-        sources.addSource("main.e", "different");
+        sources.addSource("main.swan", "different");
     } catch (const std::invalid_argument&) {
         duplicateRejected = true;
     }
@@ -59,5 +59,5 @@ int main() {
     assert(emptyNameRejected);
 
     assert(SourceManager::run().state ==
-           elang::pipeline::StageState::Implemented);
+           swan::pipeline::StageState::Implemented);
 }
