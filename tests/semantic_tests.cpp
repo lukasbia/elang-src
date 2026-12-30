@@ -1052,5 +1052,22 @@ int main() {
         "        return positive(value)\n");
     assert(!branchDoesNotLeakToElse.ok());
 
+    auto elseBranchProvesInverseRequirement = analyze(
+        "fn nonpositive(value int) -> int requires value <= 0 ensures result <= 0\n"
+        "    return value\n"
+        "fn caller(value int) -> int\n"
+        "    if value > 0\n"
+        "        return 1\n"
+        "    else\n"
+        "        return nonpositive(value)\n");
+    assert(elseBranchProvesInverseRequirement.ok());
+    auto elseBranchProvesPostcondition = analyze(
+        "fn nonpositive(value int) -> int ensures result <= 0\n"
+        "    if value > 0\n"
+        "        return 0\n"
+        "    else\n"
+        "        return value\n");
+    assert(elseBranchProvesPostcondition.ok());
+
     return 0;
 }

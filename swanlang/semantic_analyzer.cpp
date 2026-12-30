@@ -293,6 +293,30 @@ bool stableContractAssumption(const ast::Expr& expression, const SemanticModel& 
     return true;
 }
 
+std::unique_ptr<ast::Expr> cloneContractExpression(const ast::Expr& source) {
+    auto result = std::make_unique<ast::Expr>();
+    result->kind = source.kind;
+    result->location = source.location;
+    result->value = source.value;
+    result->isOptionalAccess = source.isOptionalAccess;
+    if (source.left) result->left = cloneContractExpression(*source.left);
+    if (source.right) result->right = cloneContractExpression(*source.right);
+    for (const auto& argument : source.arguments)
+        if (argument) result->arguments.push_back(cloneContractExpression(*argument));
+    result->typeArguments = source.typeArguments;
+    result->parameters = source.parameters;
+    return result;
+}
+
+std::unique_ptr<ast::Expr> negateContractExpression(const ast::Expr& expression) {
+    auto result = std::make_unique<ast::Expr>();
+    result->kind = ast::Expr::Kind::Unary;
+    result->location = expression.location;
+    result->value = "not";
+    result->left = cloneContractExpression(expression);
+    return result;
+}
+
 struct ContractComparison {
     std::string subject;
     std::string operation;
@@ -317,6 +341,16 @@ bool contractInteger(const ast::Expr& expression, long long& value,
 bool contractComparison(const ast::Expr& expression, ContractComparison& result,
                         const std::unordered_map<std::string, const ast::Expr*>& substitutions) {
     using K = ast::Expr::Kind;
+    if (expression.kind == K::Unary && expression.value == "not" && expression.left) {
+        if (!contractComparison(*expression.left, result, substitutions)) return false;
+        if (result.operation == ">") result.operation = "<=";
+        else if (result.operation == ">=") result.operation = "<";
+        else if (result.operation == "<") result.operation = ">=";
+        else if (result.operation == "<=") result.operation = ">";
+        else if (result.operation == "==") result.operation = "!=";
+        else if (result.operation == "!=") result.operation = "==";
+        return true;
+    }
     if (expression.kind != K::Binary || !expression.left || !expression.right) return false;
     const std::string& op = expression.value;
     if (op != ">" && op != ">=" && op != "<" && op != "<=" &&
@@ -394,6 +428,7 @@ struct ContractReturnPath {
 void collectContractReturnPaths(
     const std::vector<std::unique_ptr<ast::Stmt>>& statements,
     const std::vector<const ast::Expr*>& assumptions,
+    std::vector<std::unique_ptr<ast::Expr>>& ownedFacts,
     std::vector<ContractReturnPath>& returns
 ) {
     for (const auto& statement : statements) {
@@ -408,12 +443,17 @@ void collectContractReturnPaths(
             auto trueAssumptions = assumptions;
             if (statement->condition)
                 trueAssumptions.push_back(statement->condition.get());
-            collectContractReturnPaths(statement->body, trueAssumptions, returns);
-            collectContractReturnPaths(statement->alternative, assumptions, returns);
+            collectContractReturnPaths(statement->body, trueAssumptions, ownedFacts, returns);
+            auto falseAssumptions = assumptions;
+            if (statement->condition) {
+                ownedFacts.push_back(negateContractExpression(*statement->condition));
+                falseAssumptions.push_back(ownedFacts.back().get());
+            }
+            collectContractReturnPaths(statement->alternative, falseAssumptions, ownedFacts, returns);
             continue;
         }
-        collectContractReturnPaths(statement->body, assumptions, returns);
-        collectContractReturnPaths(statement->alternative, assumptions, returns);
+        collectContractReturnPaths(statement->body, assumptions, ownedFacts, returns);
+        collectContractReturnPaths(statement->alternative, assumptions, ownedFacts, returns);
     }
 }
 
@@ -2025,7 +2065,8 @@ void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
 
     if (!statement.postconditions.empty()) {
         std::vector<ContractReturnPath> contractReturns;
-        collectContractReturnPaths(statement.body, {}, contractReturns);
+        std::vector<std::unique_ptr<ast::Expr>> ownedPathFacts;
+        collectContractReturnPaths(statement.body, {}, ownedPathFacts, contractReturns);
         for (const auto& condition : statement.postconditions) {
             if (!condition) continue;
             for (const ContractReturnPath& path : contractReturns) {
@@ -2192,7 +2233,23 @@ void SemanticAnalyzer::analyzeStatement(const ast::Stmt& statement) {
             activeContractAssumptions_.pop_back();
             activeContractExpressionFacts_.pop_back();
         }
-        if (!statement.alternative.empty()) analyzeBlock(statement.alternative);
+        if (!statement.alternative.empty()) {
+            if (statement.condition) {
+                auto negatedCondition = negateContractExpression(*statement.condition);
+                const bool addAlternativeFact = stableContractAssumption(*negatedCondition, model_);
+                if (addAlternativeFact) {
+                    activeContractAssumptions_.push_back(contractExpressionKey(*negatedCondition));
+                    activeContractExpressionFacts_.push_back(negatedCondition.get());
+                }
+                analyzeBlock(statement.alternative);
+                if (addAlternativeFact) {
+                    activeContractAssumptions_.pop_back();
+                    activeContractExpressionFacts_.pop_back();
+                }
+            } else {
+                analyzeBlock(statement.alternative);
+            }
+        }
         if (statement.kind == K::Guard && !statement.alternative.empty() &&
             !blockAlwaysReturns(statement.alternative, model_.exhaustiveMatches)) {
             report("The 'else' block of a guard must exit the current control flow",
