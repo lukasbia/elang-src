@@ -1,11 +1,11 @@
 cmake_minimum_required(VERSION 3.16)
-project(e VERSION 1.0.0 LANGUAGES C CXX)
+project(Swan VERSION 1.0.0 LANGUAGES C CXX)
 
-set(SWAN_VERSION "${PROJECT_VERSION}" CACHE STRING "e compiler version")
+set(SWAN_VERSION "${PROJECT_VERSION}" CACHE STRING "Swan compiler version")
 
 # Discover the LLVM development files independently from clang.exe.
 # Self-hosted runners may install the compiler and LLVM SDK in different roots.
-# No LLVMConfig.cmake or llvm-config executable is required.
+# No LLVMConfig.cmake or llvm-config executablSwan is required.
 set(SWAN_LLVM_ROOT "" CACHE PATH "LLVM installation root")
 set(SWAN_LLVM_INCLUDE_HINT "" CACHE PATH "Directory containing llvm/IR/Module.h")
 set(SWAN_LLVM_LIBRARY_HINT "" CACHE PATH "Directory containing the LLVM import library")
@@ -66,16 +66,16 @@ if(NOT SWAN_LLVM_LIBRARY)
         "to the directory containing the LLVM library."
     )
 endif()
-message(STATUS "e LLVM headers: ${LLVM_INCLUDE_DIR}")
-message(STATUS "e LLVM library: ${SWAN_LLVM_LIBRARY}")
+message(STATUS "Swan LLVM headers: ${LLVM_INCLUDE_DIR}")
+message(STATUS "Swan LLVM library: ${SWAN_LLVM_LIBRARY}")
 set(SWAN_LLVM_LIBS "${SWAN_LLVM_LIBRARY}")
 
 # The compiler implementation is C++17. Use the host toolchain to build swan;
 # e source compilation will use LLVM APIs directly, not a compiler driver.
 
-message(STATUS "e version: ${SWAN_VERSION}")
-message(STATUS "e host C compiler: ${CMAKE_C_COMPILER}")
-message(STATUS "e host C++ compiler: ${CMAKE_CXX_COMPILER}")
+message(STATUS "Swan version: ${SWAN_VERSION}")
+message(STATUS "Swan host C compiler: ${CMAKE_C_COMPILER}")
+message(STATUS "Swan host C++ compiler: ${CMAKE_CXX_COMPILER}")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

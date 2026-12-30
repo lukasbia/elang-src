@@ -1,4 +1,4 @@
-name: e CI
+name: Swan CI
 on:
   push:
     branches: ["**"]
