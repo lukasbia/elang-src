@@ -1111,5 +1111,23 @@ int main() {
         "        return value\n"
         "    return 1\n");
     assert(whileBranchProvesPostcondition.ok());
+    auto matchBranchProvesCallRequirement = analyze(
+        "fn positive(value int) -> int requires value > 0 ensures result > 0\n"
+        "    return value\n"
+        "fn caller(value int) -> int\n"
+        "    match value\n"
+        "        case 1\n"
+        "            return positive(value)\n"
+        "        case _\n"
+        "            return 0\n");
+    assert(matchBranchProvesCallRequirement.ok());
+    auto matchBranchProvesPostcondition = analyze(
+        "fn positive(value int) -> int ensures result > 0\n"
+        "    match value\n"
+        "        case 1\n"
+        "            return value\n"
+        "        case _\n"
+        "            return 1\n");
+    assert(matchBranchProvesPostcondition.ok());
     return 0;
 }

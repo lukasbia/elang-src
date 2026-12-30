@@ -507,6 +507,20 @@ bool semaProvesContract(
     return false;
 }
 
+std::unique_ptr<ast::Expr> makeMatchContractFact(
+    const ast::Expr& subject, const ast::Expr& pattern
+) {
+    if (pattern.kind != ast::Expr::Kind::Integer &&
+        pattern.kind != ast::Expr::Kind::Boolean) return nullptr;
+    auto fact = std::make_unique<ast::Expr>();
+    fact->kind = ast::Expr::Kind::Binary;
+    fact->location = pattern.location;
+    fact->value = "==";
+    fact->left = cloneContractExpression(subject);
+    fact->right = cloneContractExpression(pattern);
+    return fact;
+}
+
 struct ContractReturnPath {
     const ast::Stmt* statement{nullptr};
     std::vector<const ast::Expr*> assumptions;
@@ -525,6 +539,21 @@ void collectContractReturnPaths(
             continue;
         }
         if (statement->kind == ast::Stmt::Kind::Function) continue;
+        if (statement->kind == ast::Stmt::Kind::Match && statement->expression) {
+            for (const auto& arm : statement->body) {
+                if (!arm) continue;
+                auto armAssumptions = assumptions;
+                if (arm->pattern) {
+                    auto fact = makeMatchContractFact(*statement->expression, *arm->pattern);
+                    if (fact) {
+                        ownedFacts.push_back(std::move(fact));
+                        armAssumptions.push_back(ownedFacts.back().get());
+                    }
+                }
+                collectContractReturnPaths(arm->body, armAssumptions, ownedFacts, returns);
+            }
+            continue;
+        }
         if (statement->kind == ast::Stmt::Kind::While) {
             auto loopAssumptions = assumptions;
             if (statement->condition)
@@ -2589,7 +2618,21 @@ void SemanticAnalyzer::analyzeStatement(const ast::Stmt& statement) {
             } else {
                 report("Match arm requires a case pattern", arm->location);
             }
+            std::unique_ptr<ast::Expr> matchFact;
+            bool addMatchFact = false;
+            if (statement.expression && arm->pattern) {
+                matchFact = makeMatchContractFact(*statement.expression, *arm->pattern);
+                addMatchFact = matchFact && stableContractAssumption(*matchFact, model_);
+            }
+            if (addMatchFact) {
+                activeContractAssumptions_.push_back(contractExpressionKey(*matchFact));
+                activeContractExpressionFacts_.push_back(matchFact.get());
+            }
             analyzeStatements(arm->body);
+            if (addMatchFact) {
+                activeContractAssumptions_.pop_back();
+                activeContractExpressionFacts_.pop_back();
+            }
             leaveScope();
         }
 
