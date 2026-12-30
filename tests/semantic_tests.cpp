@@ -1028,5 +1028,29 @@ int main() {
         "    return value\n");
     assert(!insufficientIntervalContract.ok());
 
+    auto branchProvesCallRequirement = analyze(
+        "fn positive(value int) -> int requires value > 0 ensures result > 0\n"
+        "    return value\n"
+        "fn caller(value int) -> int\n"
+        "    if value > 0\n"
+        "        return positive(value)\n"
+        "    return 0\n");
+    assert(branchProvesCallRequirement.ok());
+    auto branchProvesPostcondition = analyze(
+        "fn positive(value int) -> int ensures result > 0\n"
+        "    if value > 0\n"
+        "        return value\n"
+        "    return 1\n");
+    assert(branchProvesPostcondition.ok());
+    auto branchDoesNotLeakToElse = analyze(
+        "fn positive(value int) -> int requires value > 0 ensures result > 0\n"
+        "    return value\n"
+        "fn caller(value int) -> int\n"
+        "    if value > 0\n"
+        "        return positive(value)\n"
+        "    else\n"
+        "        return positive(value)\n");
+    assert(!branchDoesNotLeakToElse.ok());
+
     return 0;
 }

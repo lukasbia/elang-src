@@ -386,19 +386,34 @@ bool semaProvesContract(
     return false;
 }
 
-void collectContractReturns(
+struct ContractReturnPath {
+    const ast::Stmt* statement{nullptr};
+    std::vector<const ast::Expr*> assumptions;
+};
+
+void collectContractReturnPaths(
     const std::vector<std::unique_ptr<ast::Stmt>>& statements,
-    std::vector<const ast::Stmt*>& returns
+    const std::vector<const ast::Expr*>& assumptions,
+    std::vector<ContractReturnPath>& returns
 ) {
     for (const auto& statement : statements) {
         if (!statement) continue;
         if (statement->kind == ast::Stmt::Kind::Return) {
-            returns.push_back(statement.get());
+            returns.push_back({statement.get(), assumptions});
             continue;
         }
         if (statement->kind == ast::Stmt::Kind::Function) continue;
-        collectContractReturns(statement->body, returns);
-        collectContractReturns(statement->alternative, returns);
+        if (statement->kind == ast::Stmt::Kind::If ||
+            statement->kind == ast::Stmt::Kind::Guard) {
+            auto trueAssumptions = assumptions;
+            if (statement->condition)
+                trueAssumptions.push_back(statement->condition.get());
+            collectContractReturnPaths(statement->body, trueAssumptions, returns);
+            collectContractReturnPaths(statement->alternative, assumptions, returns);
+            continue;
+        }
+        collectContractReturnPaths(statement->body, assumptions, returns);
+        collectContractReturnPaths(statement->alternative, assumptions, returns);
     }
 }
 
@@ -2009,19 +2024,27 @@ void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
     }
 
     if (!statement.postconditions.empty()) {
-        std::vector<const ast::Stmt*> contractReturns;
-        collectContractReturns(statement.body, contractReturns);
+        std::vector<ContractReturnPath> contractReturns;
+        collectContractReturnPaths(statement.body, {}, contractReturns);
         for (const auto& condition : statement.postconditions) {
             if (!condition) continue;
-            for (const ast::Stmt* returned : contractReturns) {
+            for (const ContractReturnPath& path : contractReturns) {
+                if (!path.statement) continue;
                 std::unordered_map<std::string, const ast::Expr*> substitutions;
-                substitutions.emplace("result", returned->expression.get());
-                if (!semaProvesContract(*condition, activeContractAssumptions_, substitutions, activeContractExpressionFacts_))
+                substitutions.emplace("result", path.statement->expression.get());
+                auto pathAssumptions = activeContractAssumptions_;
+                auto pathFacts = activeContractExpressionFacts_;
+                for (const ast::Expr* fact : path.assumptions) {
+                    if (!fact || !stableContractAssumption(*fact, model_)) continue;
+                    pathFacts.push_back(fact);
+                    pathAssumptions.push_back(contractExpressionKey(*fact));
+                }
+                if (!semaProvesContract(*condition, pathAssumptions, substitutions, pathFacts))
                     report("Sema cannot prove this 'ensures' condition for this return path",
                            condition->location);
             }
             if (contractReturns.empty() &&
-                !semaProvesContract(*condition, activeContractAssumptions_, {}, activeContractExpressions))
+                !semaProvesContract(*condition, activeContractAssumptions_, {}, activeContractExpressionFacts_))
                 report("Sema cannot prove this 'ensures' condition: no return-path proof is available",
                        condition->location);
         }
@@ -2158,7 +2181,17 @@ void SemanticAnalyzer::analyzeStatement(const ast::Stmt& statement) {
         }
         if (statement.kind == K::Guard && statement.alternative.empty())
             report("'guard' requires an 'else' block", statement.location);
+        const bool addBranchFact = statement.condition &&
+            stableContractAssumption(*statement.condition, model_);
+        if (addBranchFact) {
+            activeContractAssumptions_.push_back(contractExpressionKey(*statement.condition));
+            activeContractExpressionFacts_.push_back(statement.condition.get());
+        }
         analyzeBlock(statement.body);
+        if (addBranchFact) {
+            activeContractAssumptions_.pop_back();
+            activeContractExpressionFacts_.pop_back();
+        }
         if (!statement.alternative.empty()) analyzeBlock(statement.alternative);
         if (statement.kind == K::Guard && !statement.alternative.empty() &&
             !blockAlwaysReturns(statement.alternative, model_.exhaustiveMatches)) {
