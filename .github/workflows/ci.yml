@@ -77,15 +77,10 @@ jobs:
           }
           & (Join-Path $vcpkgRoot 'vcpkg.exe') install 'zlib:x64-windows-static' 'zstd:x64-windows-static'
           if ($LASTEXITCODE -ne 0) { throw 'Failed to install LLVM compression dependencies.' }
-          $dependencyLibDir = Join-Path $vcpkgRoot 'installed\x64-windows-static\lib'
-          $zlib = Get-ChildItem $dependencyLibDir -Filter 'zlib*.lib' -File | Select-Object -First 1
-          $zstd = Get-ChildItem $dependencyLibDir -Filter '*zstd*.lib' -File | Select-Object -First 1
-          if (-not $zlib) { throw "No zlib import library found in $dependencyLibDir." }
-          if (-not $zstd) { throw "No zstd import library found in $dependencyLibDir." }
-          "SWAN_ZLIB_LIBRARY=$($zlib.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "SWAN_ZSTD_LIBRARY=$($zstd.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          Write-Host "Using zlib: $($zlib.FullName)"
-          Write-Host "Using zstd: $($zstd.FullName)"
+          $toolchain = Join-Path $vcpkgRoot 'scripts\buildsystems\vcpkg.cmake'
+          if (-not (Test-Path $toolchain)) { throw "vcpkg CMake toolchain was not found: $toolchain" }
+          "SWAN_VCPKG_TOOLCHAIN=$toolchain" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Using vcpkg CMake toolchain: $toolchain"
       - name: Build compiler and tests
         shell: pwsh
         run: ./toolchain/build.ps1 -BuildDir build
