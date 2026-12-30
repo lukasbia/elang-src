@@ -1,15 +1,15 @@
 #pragma once
 
-#include "elang/frontend/SourceManager.hpp"
-#include "elang/parser/AST.hpp"
-#include "elang/pipeline/Stage.hpp"
+#include "swan/frontend/SourceManager.hpp"
+#include "swan/parser/AST.hpp"
+#include "swan/pipeline/Stage.hpp"
 
 #include <cstddef>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
-namespace elang::frontend {
+namespace swan::frontend {
 
 using ModuleId = std::uint32_t;
 
@@ -60,4 +60,4 @@ private:
     std::unordered_map<std::string, ModuleId> moduleNames_;
 };
 
-} // namespace elang::frontend
+} // namespace swan::frontend

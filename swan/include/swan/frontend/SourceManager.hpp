@@ -1,7 +1,7 @@
 #pragma once
 
-#include "elang/Token.hpp"
-#include "elang/pipeline/Stage.hpp"
+#include "swan/Token.hpp"
+#include "swan/pipeline/Stage.hpp"
 
 #include <cstdint>
 #include <deque>
@@ -12,7 +12,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace elang::frontend {
+namespace swan::frontend {
 
 struct SourceFileId {
     std::uint32_t value{0};
@@ -68,4 +68,4 @@ private:
     std::unordered_map<std::string_view, SourceFileId> names_;
 };
 
-} // namespace elang::frontend
+} // namespace swan::frontend

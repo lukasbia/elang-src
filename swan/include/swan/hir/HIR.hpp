@@ -1,12 +1,12 @@
 #pragma once
 
-#include "elang/parser/AST.hpp"
-#include "elang/pipeline/Stage.hpp"
+#include "swan/parser/AST.hpp"
+#include "swan/pipeline/Stage.hpp"
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace elang::hir {
+namespace swan::hir {
 using NodeId = std::uint32_t;
 constexpr NodeId InvalidNode = 0;
 
@@ -108,4 +108,4 @@ class Optimizer {
 public:
     static OptimizationResult run(Module& module, bool verifyInput = true);
 };
-} // namespace elang::hir
+} // namespace swan::hir

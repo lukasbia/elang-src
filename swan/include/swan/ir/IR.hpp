@@ -1,14 +1,14 @@
 #pragma once
 
-#include "elang/parser/AST.hpp"
-#include "elang/semantic/SemanticAnalyzer.hpp"
+#include "swan/parser/AST.hpp"
+#include "swan/semantic/SemanticAnalyzer.hpp"
 
 #include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
 
-namespace elang::ir {
+namespace swan::ir {
 
 using ValueId = std::uint32_t;
 using BlockId = std::uint32_t;
@@ -177,4 +177,4 @@ public:
 const char* opcodeName(Opcode opcode) noexcept;
 const char* typeKindName(TypeKind kind) noexcept;
 
-} // namespace elang::ir
+} // namespace swan::ir

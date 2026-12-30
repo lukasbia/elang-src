@@ -1,5 +1,5 @@
 #pragma once
-#include "elang/pipeline/Stage.hpp"
+#include "swan/pipeline/Stage.hpp"
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace elang::driver {
+namespace swan::driver {
 class PassManager {
 public:
     using Pass = pipeline::StageResult (*)();
