@@ -1,5 +1,5 @@
-#include "swan/sil/SIL.hpp"
-#include "swan/ir/IR.hpp"
+#include "swan/sil/sil.hpp"
+#include "swan/ir/ir.hpp"
 #include <cassert>
 #include <algorithm>
 #include <utility>

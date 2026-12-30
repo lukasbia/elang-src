@@ -1,4 +1,4 @@
-#include "swan/pipeline/Stages.hpp"
+#include "swan/pipeline/stages.hpp"
 #include <cassert>
 #include <string>
 #include <utility>

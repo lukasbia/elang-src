@@ -1,6 +1,6 @@
-#include "swan/semantic/MacroExpansion.hpp"
-#include "swan/Lexer.hpp"
-#include "swan/parser/Parser.hpp"
+#include "swan/semantic/macro_expansion.hpp"
+#include "swan/lexer.hpp"
+#include "swan/parser/parser.hpp"
 
 #include <cassert>
 #include <string>

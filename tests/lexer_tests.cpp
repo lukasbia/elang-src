@@ -1,4 +1,4 @@
-#include "swan/Lexer.hpp"
+#include "swan/lexer.hpp"
 
 #include <cstdlib>
 #include <iostream>

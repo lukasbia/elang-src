@@ -1,5 +1,5 @@
-#include "swan/llvm/LLVMIR.hpp"
-#include "swan/pipeline/Stages.hpp"
+#include "swan/llvm/llvm_ir.hpp"
+#include "swan/pipeline/stages.hpp"
 #include <algorithm>
 #include <cassert>
 #include <filesystem>

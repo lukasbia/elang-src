@@ -1,5 +1,5 @@
-#include "swan/Lexer.hpp"
-#include "swan/parser/Parser.hpp"
+#include "swan/lexer.hpp"
+#include "swan/parser/parser.hpp"
 
 #include <cassert>
 #include <string>

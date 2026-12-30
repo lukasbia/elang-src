@@ -1,4 +1,4 @@
-#include "swan/ir/Optimizer.hpp"
+#include "swan/ir/optimizer.hpp"
 
 #include <algorithm>
 #include <cassert>

@@ -1,5 +1,5 @@
-#include "swan/mir/MIR.hpp"
-#include "swan/cmm/CMM.hpp"
+#include "swan/mir/mir.hpp"
+#include "swan/cmm/cmm.hpp"
 
 #include <cassert>
 #include <string>

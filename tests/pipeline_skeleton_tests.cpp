@@ -1,17 +1,17 @@
-#include "swan/pipeline/Stages.hpp"
-#include "swan/pipeline/PipelinePlan.hpp"
-#include "swan/cmm/SourcePipeline.hpp"
-#include "swan/cmm/CMM.hpp"
-#include "swan/hir/HIR.hpp"
-#include "swan/semantic/SemanticAnalyzer.hpp"
-#include "swan/thir/THIR.hpp"
+#include "swan/pipeline/stages.hpp"
+#include "swan/pipeline/pipeline_plan.hpp"
+#include "swan/cmm/source_pipeline.hpp"
+#include "swan/cmm/cmm.hpp"
+#include "swan/hir/hir.hpp"
+#include "swan/semantic/semantic_analyzer.hpp"
+#include "swan/thir/thir.hpp"
 #include <algorithm>
 #include <cassert>
 #include <memory>
 #include <string>
 #include <utility>
 #include <vector>
-#include "swan/driver/PassManager.hpp"
+#include "swan/driver/pass_manager.hpp"
 
 int main() {
     using namespace swan;

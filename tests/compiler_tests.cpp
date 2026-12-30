@@ -1,9 +1,9 @@
-#include "swan/Compiler.hpp"
-#include "swan/Lexer.hpp"
-#include "swan/parser/Parser.hpp"
-#include "swan/semantic/SemanticAnalyzer.hpp"
-#include "swan/cmm/SourcePipeline.hpp"
-#include "swan/pipeline/Stages.hpp"
+#include "swan/compiler.hpp"
+#include "swan/lexer.hpp"
+#include "swan/parser/parser.hpp"
+#include "swan/semantic/semantic_analyzer.hpp"
+#include "swan/cmm/source_pipeline.hpp"
+#include "swan/pipeline/stages.hpp"
 
 #include <algorithm>
 

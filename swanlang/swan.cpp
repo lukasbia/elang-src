@@ -1,6 +1,6 @@
-#include "swan/Compiler.hpp"
-#include "swan/llvm/LLVMIR.hpp"
-#include "swan/pipeline/Stages.hpp"
+#include "swan/compiler.hpp"
+#include "swan/llvm/llvm_ir.hpp"
+#include "swan/pipeline/stages.hpp"
 
 #include <chrono>
 #include <cstdint>

@@ -1,4 +1,4 @@
-#include "swan/frontend/SourceManager.hpp"
+#include "swan/frontend/source_manager.hpp"
 
 #include <cassert>
 #include <stdexcept>

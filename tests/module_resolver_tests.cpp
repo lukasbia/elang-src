@@ -1,4 +1,4 @@
-#include "swan/frontend/ModuleResolver.hpp"
+#include "swan/frontend/module_resolver.hpp"
 
 #include <cassert>
 #include <string>

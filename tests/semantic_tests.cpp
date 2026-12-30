@@ -1,6 +1,6 @@
-#include "swan/Lexer.hpp"
-#include "swan/parser/Parser.hpp"
-#include "swan/semantic/SemanticAnalyzer.hpp"
+#include "swan/lexer.hpp"
+#include "swan/parser/parser.hpp"
+#include "swan/semantic/semantic_analyzer.hpp"
 
 #include <cassert>
 #include <cstdio>
