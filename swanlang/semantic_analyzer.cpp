@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <functional>
+#include <limits>
 #include <sstream>
 #include <unordered_map>
 #include <unordered_set>
@@ -292,15 +293,124 @@ bool stableContractAssumption(const ast::Expr& expression, const SemanticModel& 
     return true;
 }
 
+struct ContractComparison {
+    std::string subject;
+    std::string operation;
+    long long value{0};
+};
+
+bool contractInteger(const ast::Expr& expression, long long& value,
+                     const std::unordered_map<std::string, const ast::Expr*>& substitutions) {
+    using K = ast::Expr::Kind;
+    if (expression.kind == K::Identifier) {
+        const auto found = substitutions.find(expression.value);
+        return found != substitutions.end() && found->second &&
+               contractInteger(*found->second, value, {});
+    }
+    if (expression.kind == K::Group && expression.left)
+        return contractInteger(*expression.left, value, substitutions);
+    if (expression.kind != K::Integer) return false;
+    try { value = std::stoll(expression.value); return true; }
+    catch (...) { return false; }
+}
+
+bool contractComparison(const ast::Expr& expression, ContractComparison& result,
+                        const std::unordered_map<std::string, const ast::Expr*>& substitutions) {
+    using K = ast::Expr::Kind;
+    if (expression.kind != K::Binary || !expression.left || !expression.right) return false;
+    const std::string& op = expression.value;
+    if (op != ">" && op != ">=" && op != "<" && op != "<=" &&
+        op != "==" && op != "!=") return false;
+
+    long long constant = 0;
+    if (contractInteger(*expression.right, constant, substitutions)) {
+        result.subject = contractExpressionKey(*expression.left, substitutions);
+        result.operation = op;
+        result.value = constant;
+        return true;
+    }
+    if (contractInteger(*expression.left, constant, substitutions)) {
+        result.subject = contractExpressionKey(*expression.right, substitutions);
+        result.value = constant;
+        if (op == ">") result.operation = "<";
+        else if (op == ">=") result.operation = "<=";
+        else if (op == "<") result.operation = ">";
+        else if (op == "<=") result.operation = ">=";
+        else result.operation = op;
+        return true;
+    }
+    return false;
+}
+
+bool intervalProvesContract(
+    const ast::Expr& goal,
+    const std::vector<std::string>& assumptions,
+    const std::unordered_map<std::string, const ast::Expr*>& substitutions
+) {
+    ContractComparison target;
+    if (!contractComparison(goal, target, substitutions)) return false;
+
+    bool hasLower = false, hasUpper = false;
+    long long lower = 0, upper = 0;
+    const auto addLower = [&](long long value) {
+        if (!hasLower || value > lower) { lower = value; hasLower = true; }
+    };
+    const auto addUpper = [&](long long value) {
+        if (!hasUpper || value < upper) { upper = value; hasUpper = true; }
+    };
+
+    for (const std::string& assumption : assumptions) {
+        // Assumptions are stored in canonical form. Parse the original AST
+        // through the caller-independent textual form only when it is exact
+        // would be insufficient, so interval facts are collected separately
+        // by the expression-aware overload below.
+        (void)assumption;
+    }
+    return false;
+}
+
 bool semaProvesContract(
     const ast::Expr& goal,
     const std::vector<std::string>& assumptions,
-    const std::unordered_map<std::string, const ast::Expr*>& substitutions = {}
+    const std::unordered_map<std::string, const ast::Expr*>& substitutions = {},
+    const std::vector<const ast::Expr*>& assumptionExpressions = {}
 ) {
     bool constant = false;
     if (constantContractValue(goal, constant, substitutions)) return constant;
     const std::string key = contractExpressionKey(goal, substitutions);
-    return std::find(assumptions.begin(), assumptions.end(), key) != assumptions.end();
+    if (std::find(assumptions.begin(), assumptions.end(), key) != assumptions.end()) return true;
+
+    ContractComparison target;
+    if (!contractComparison(goal, target, substitutions)) return false;
+    bool hasLower = false, hasUpper = false;
+    long long lower = 0, upper = 0;
+    const auto addLower = [&](long long value) {
+        if (!hasLower || value > lower) { lower = value; hasLower = true; }
+    };
+    const auto addUpper = [&](long long value) {
+        if (!hasUpper || value < upper) { upper = value; hasUpper = true; }
+    };
+    for (const ast::Expr* assumption : assumptionExpressions) {
+        if (!assumption) continue;
+        ContractComparison fact;
+        if (!contractComparison(*assumption, fact, {} ) || fact.subject != target.subject) continue;
+        if (fact.operation == ">") {
+            if (fact.value != std::numeric_limits<long long>::max()) addLower(fact.value + 1);
+        } else if (fact.operation == ">=") addLower(fact.value);
+        else if (fact.operation == "<") {
+            if (fact.value != std::numeric_limits<long long>::min()) addUpper(fact.value - 1);
+        } else if (fact.operation == "<=") addUpper(fact.value);
+        else if (fact.operation == "==") { addLower(fact.value); addUpper(fact.value); }
+    }
+    if (target.operation == ">") return hasLower && lower > target.value;
+    if (target.operation == ">=") return hasLower && lower >= target.value;
+    if (target.operation == "<") return hasUpper && upper < target.value;
+    if (target.operation == "<=") return hasUpper && upper <= target.value;
+    if (target.operation == "==")
+        return hasLower && hasUpper && lower == target.value && upper == target.value;
+    if (target.operation == "!=")
+        return (hasLower && lower > target.value) || (hasUpper && upper < target.value);
+    return false;
 }
 
 void collectContractReturns(
@@ -1835,6 +1945,7 @@ void SemanticAnalyzer::analyzeLambda(const ast::Expr& expression) {
 }
 
 void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
+    std::vector<const ast::Expr*> activeContractExpressions;
     const auto enclosingContractAssumptions = activeContractAssumptions_;
     activeContractAssumptions_.clear();
     const auto enclosingLoopDepth = loopDepth_;
@@ -1908,8 +2019,10 @@ void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
         const std::string conditionType = inferExpressionType(*condition);
         if (!conditionType.empty() && canonicalType(conditionType) != "bool")
             report("A 'requires' condition must have type bool, got " + conditionType, condition->location);
-        if (stableContractAssumption(*condition, model_))
+        if (stableContractAssumption(*condition, model_)) {
             activeContractAssumptions_.push_back(contractExpressionKey(*condition));
+            activeContractExpressions.push_back(condition.get());
+        }
     }
     analyzeStatements(statement.body);
     if (!statement.postconditions.empty() && !statement.annotation.empty() && canonicalType(statement.annotation) != "void") {
@@ -1928,12 +2041,12 @@ void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
             for (const ast::Stmt* returned : contractReturns) {
                 std::unordered_map<std::string, const ast::Expr*> substitutions;
                 substitutions.emplace("result", returned->expression.get());
-                if (!semaProvesContract(*condition, activeContractAssumptions_, substitutions))
+                if (!semaProvesContract(*condition, activeContractAssumptions_, substitutions, activeContractExpressions))
                     report("Sema cannot prove this 'ensures' condition for this return path",
                            condition->location);
             }
             if (contractReturns.empty() &&
-                !semaProvesContract(*condition, activeContractAssumptions_))
+                !semaProvesContract(*condition, activeContractAssumptions_, {}, activeContractExpressions))
                 report("Sema cannot prove this 'ensures' condition: no return-path proof is available",
                        condition->location);
         }

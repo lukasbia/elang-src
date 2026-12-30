@@ -1013,5 +1013,20 @@ int main() {
         "    return value\n");
     assert(!unknownContractName.ok());
 
+    auto intervalContract = analyze(
+        "fn positive(value int) -> int requires value > 0 ensures result >= 1\\n"
+        "    return value\\n"
+        "fn caller(value int) -> int requires value > 0\\n"
+        "    return positive(value)\\n");
+    assert(intervalContract.ok());
+    auto shiftedIntervalContract = analyze(
+        "fn positive(value int) -> int requires value > 4 ensures result >= 5\\n"
+        "    return value\\n");
+    assert(shiftedIntervalContract.ok());
+    auto insufficientIntervalContract = analyze(
+        "fn positive(value int) -> int requires value > 0 ensures result > 1\\n"
+        "    return value\\n");
+    assert(!insufficientIntervalContract.ok());
+
     return 0;
 }

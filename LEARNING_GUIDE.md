@@ -846,6 +846,17 @@ the authority and update this guide with the discovered behavior.
 
 ---
 
+### Sema contract proof scope
+
+Sema checks `requires` obligations at direct function call sites and checks
+`ensures` obligations on each explicit return path. Preconditions may be used
+as assumptions only when they depend on stable parameters or constants.
+The current integer interval reasoning derives simple bounds from comparisons
+such as `value > 0` (which proves `value >= 1`) and rejects stronger claims
+that do not follow. It does not yet perform general algebra, branch-sensitive
+reasoning, loop invariants, or dependent-type proof search. These checks are
+compile-time diagnostics; they do not insert runtime contract checks.
+
 ## 21. Standard-library catalog
 
 This section documents the Swan modules currently checked into \`stdlib/\`. It is an inventory of actual library source, not a roadmap. A function being present in source does not by itself guarantee every target/backend supports it; compile and test against the target runtime you use.
