@@ -5,7 +5,7 @@ set(SWAN_VERSION "${PROJECT_VERSION}" CACHE STRING "Swan compiler version")
 
 # Discover the LLVM development files independently from clang.exe.
 # Self-hosted runners may install the compiler and LLVM SDK in different roots.
-# No LLVMConfig.cmake or llvm-config executablSwan is required.
+# No LLVMConfig.cmake or llvm-config executable is required.
 set(SWAN_LLVM_ROOT "" CACHE PATH "LLVM installation root")
 set(SWAN_LLVM_INCLUDE_HINT "" CACHE PATH "Directory containing llvm/IR/Module.h")
 set(SWAN_LLVM_LIBRARY_HINT "" CACHE PATH "Directory containing the LLVM import library")
@@ -71,7 +71,7 @@ message(STATUS "Swan LLVM library: ${SWAN_LLVM_LIBRARY}")
 set(SWAN_LLVM_LIBS "${SWAN_LLVM_LIBRARY}")
 
 # The compiler implementation is C++17. Use the host toolchain to build swan;
-# e source compilation will use LLVM APIs directly, not a compiler driver.
+# Swan source compilation will use LLVM APIs directly, not a compiler driver.
 
 message(STATUS "Swan version: ${SWAN_VERSION}")
 message(STATUS "Swan host C compiler: ${CMAKE_C_COMPILER}")
@@ -105,7 +105,7 @@ target_compile_options(swan_ui_runtime PRIVATE -Wall -Wextra -Wpedantic)
 set_target_properties(swan_ui_runtime PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_link_libraries(swan_ui_runtime PUBLIC swan_runtime)
 
-add_executable(swan_ui_runtime_tests tests/runtimswan_ui_tests.cpp)
+add_executable(swan_ui_runtime_tests tests/runtime_ui_tests.cpp)
 target_link_libraries(swan_ui_runtime_tests PRIVATE swan_ui_runtime)
 target_compile_options(swan_ui_runtime_tests PRIVATE -UNDEBUG)
 add_test(NAME swan_ui_runtime_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_ui_runtime_tests>)

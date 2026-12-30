@@ -169,7 +169,7 @@ namespace sort
             left += 1
             right -= 1
 
-    # Correct in-place fallback for the counting-sort API. e arrays do not
+    # Correct in-place fallback for the counting-sort API. Swan arrays do not
     # currently expose a scratch-buffer constructor, so small nonnegative ranges
     # use insertion sort; wide or signed ranges use heapsort.
     fn counting(values Array<Int>) -> Void
