@@ -1,11 +1,11 @@
-#include "elang/semantic/TraitResolution.hpp"
-#include "elang/parser/AST.hpp"
+#include "swan/semantic/TraitResolution.hpp"
+#include "swan/parser/AST.hpp"
 
 #include <algorithm>
 #include <unordered_map>
 #include <unordered_set>
 
-namespace elang::semantic {
+namespace swan::semantic {
 namespace {
 std::string trim(const std::string& value) {
     const auto first = value.find_first_not_of(" \t\n");
@@ -179,4 +179,4 @@ TraitResolutionResult TraitResolver::run(const SemanticModel& model) {
     return result;
 }
 
-} // namespace elang::semantic
+} // namespace swan::semantic
