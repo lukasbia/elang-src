@@ -30,6 +30,7 @@ jobs:
             'C:\tools',
             'C:\ProgramData\chocolatey\lib',
             'C:\Users\jahnv\AppData\Local\Programs',
+            "$env:USERPROFILE\Downloads",
             'C:\vcpkg\installed'
           ) | Where-Object { Test-Path $_ }
           $header = $null
