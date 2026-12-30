@@ -1,6 +1,6 @@
 #pragma once
 
-#include "elang/Token.hpp"
+#include "swan/Token.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace elang::ast {
+namespace swan::ast {
 
 class Arena {
 public:
@@ -240,4 +240,4 @@ struct Program {
     std::vector<std::unique_ptr<Stmt>> statements;
 };
 
-} // namespace elang::ast
+} // namespace swan::ast

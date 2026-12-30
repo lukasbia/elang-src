@@ -1,13 +1,13 @@
 #pragma once
 
-#include "elang/ir/IR.hpp"
+#include "swan/ir/IR.hpp"
 
 #include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace elang::mir {
+namespace swan::mir {
 
 using LocalId = std::uint32_t;
 using BlockId = std::uint32_t;
@@ -164,4 +164,4 @@ public:
     static OptimizationResult run(Module& module, bool verifyInput = true);
 };
 
-} // namespace elang::mir
+} // namespace swan::mir

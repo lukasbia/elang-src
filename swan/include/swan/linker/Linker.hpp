@@ -1,14 +1,14 @@
 #pragma once
 
-#include "elang/pipeline/Stage.hpp"
+#include "swan/pipeline/Stage.hpp"
 
 #include <string>
 #include <vector>
 
-namespace elang::linker {
+namespace swan::linker {
 
 struct RuntimeRequest {
-    std::string libraryName{"e_runtime"};
+    std::string libraryName{"swan_runtime"};
     std::vector<std::string> searchPaths;
 };
 
@@ -46,4 +46,4 @@ public:
     static pipeline::StageResult run(const LinkRequest& request, LinkResult& result);
 };
 
-} // namespace elang::linker
+} // namespace swan::linker

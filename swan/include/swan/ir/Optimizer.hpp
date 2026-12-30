@@ -1,12 +1,12 @@
 #pragma once
 
-#include "elang/ir/IR.hpp"
+#include "swan/ir/IR.hpp"
 
 #include <cstddef>
 #include <string>
 #include <vector>
 
-namespace elang::ir {
+namespace swan::ir {
 
 enum class OptimizationLevel {
     None = 0,
@@ -80,4 +80,4 @@ private:
     );
 };
 
-} // namespace elang::ir
+} // namespace swan::ir
