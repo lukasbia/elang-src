@@ -1159,7 +1159,7 @@ auto shiftedAffineContract = analyze(
         "        return disabled(flag)\n");
     assert(elseBranchProvesNegatedBooleanRequirement.ok());
     auto booleanMatchProvesRequirement = analyze(
-        "fn enabled(flag bool) -> int requires flag ensures result > 0\n"
+        "fn enabled(flag bool) -> int requires flag == true ensures result > 0\n"
         "    return 1\n"
         "fn caller(flag bool) -> int\n"
         "    match flag\n"
