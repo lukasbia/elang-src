@@ -118,6 +118,13 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# The official Windows LLVM SDK component libraries are built with the
+# static MSVC runtime (/MT). Match that runtime across Swan targets to avoid
+# LNK2038 /failifmismatch errors when linking the LLVM component archives.
+if(WIN32)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+
 include(GNUInstallDirs)
 find_package(Threads REQUIRED)
 
