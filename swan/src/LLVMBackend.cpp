@@ -1,5 +1,5 @@
-#include "elang/pipeline/Stages.hpp"
-#include "elang/llvm/LLVMIR.hpp"
+#include "swan/pipeline/Stages.hpp"
+#include "swan/llvm/LLVMIR.hpp"
 
 #include <llvm/IR/Verifier.h>
 #include <llvm/IR/LegacyPassManager.h>
@@ -25,7 +25,7 @@
 #include <llvm/Passes/PassBuilder.h>
 #include <llvm/Support/raw_ostream.h>
 
-namespace elang::llvm_backend {
+namespace swan::llvm_backend {
 
 namespace {
 std::pair<std::string, std::string> detectedHostTarget() {
@@ -335,4 +335,4 @@ pipeline::StageResult TargetCodeGenerator::run(
     return stage;
 }
 
-} // namespace elang::llvm_backend
+} // namespace swan::llvm_backend

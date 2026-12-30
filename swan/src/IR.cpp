@@ -1,4 +1,4 @@
-#include "elang/ir/IR.hpp"
+#include "swan/ir/IR.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -7,7 +7,7 @@
 #include <unordered_set>
 #include <utility>
 
-namespace elang::ir {
+namespace swan::ir {
 namespace {
 
 Type makeType(TypeKind kind, const std::string& name) {
@@ -1966,7 +1966,7 @@ GenerationResult IRGenerator::generate(
     }
 
     FunctionBuilder initializer(
-        "__e_module_init",
+        "__swan_module_init",
         makeType(TypeKind::Void, "void"),
         false,
         false,
@@ -2609,4 +2609,4 @@ const char* typeKindName(TypeKind kind) noexcept {
     return "unknown";
 }
 
-} // namespace elang::ir
+} // namespace swan::ir

@@ -1,15 +1,15 @@
-#include "elang/hir/HIR.hpp"
+#include "swan/hir/HIR.hpp"
 #include <charconv>
 #include <cstdint>
 #include <limits>
-#include "elang/pipeline/Stages.hpp"
+#include "swan/pipeline/Stages.hpp"
 
 #include <algorithm>
 #include <limits>
 #include <unordered_set>
 #include <utility>
 
-namespace elang::hir {
+namespace swan::hir {
 const Node* Module::get(NodeId id) const noexcept {
     if (id == InvalidNode || static_cast<std::size_t>(id) > nodes.size()) return nullptr;
     return &nodes[static_cast<std::size_t>(id) - 1];
@@ -251,9 +251,9 @@ std::vector<Diagnostic> Verifier::verify(const Module& module) {
         errors.push_back({"HIR contains unreachable nodes", {}});
     return errors;
 }
-} // namespace elang::hir
+} // namespace swan::hir
 
-namespace elang::hir {
+namespace swan::hir {
 OptimizationResult Optimizer::run(Module& module, bool verifyInput) {
     OptimizationResult result;
     if (verifyInput) {
