@@ -63,11 +63,29 @@ jobs:
             throw "LLVMCore.lib was found at $($lib.FullName), but LLVMSupport.lib is missing from $libDir."
           }
           Write-Host "Found LLVM C++ component libraries in: $libDir"
-          Write-Host 'LLVM compression libraries available in SDK:'
-          Get-ChildItem -Path $libDir -Filter '*.lib' -File |
-            Where-Object { $_.Name -match 'zlib|zstd|(^|[^a-z])z([^a-z]|$)' } |
-            Select-Object -ExpandProperty Name
           "LLVM_LIBRARY_DIR=$libDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Install LLVM static compression dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vcpkgRoot = Join-Path $env:RUNNER_TEMP 'vcpkg'
+          if (-not (Test-Path (Join-Path $vcpkgRoot 'vcpkg.exe'))) {
+            git clone --depth 1 https://github.com/microsoft/vcpkg.git $vcpkgRoot
+            if ($LASTEXITCODE -ne 0) { throw 'Failed to clone vcpkg.' }
+            & (Join-Path $vcpkgRoot 'bootstrap-vcpkg.bat') -disableMetrics
+            if ($LASTEXITCODE -ne 0) { throw 'Failed to bootstrap vcpkg.' }
+          }
+          & (Join-Path $vcpkgRoot 'vcpkg.exe') install 'zlib:x64-windows-static' 'zstd:x64-windows-static'
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to install LLVM compression dependencies.' }
+          $dependencyLibDir = Join-Path $vcpkgRoot 'installed\x64-windows-static\lib'
+          $zlib = Get-ChildItem $dependencyLibDir -Filter 'zlib*.lib' -File | Select-Object -First 1
+          $zstd = Get-ChildItem $dependencyLibDir -Filter '*zstd*.lib' -File | Select-Object -First 1
+          if (-not $zlib) { throw "No zlib import library found in $dependencyLibDir." }
+          if (-not $zstd) { throw "No zstd import library found in $dependencyLibDir." }
+          "SWAN_ZLIB_LIBRARY=$($zlib.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "SWAN_ZSTD_LIBRARY=$($zstd.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Using zlib: $($zlib.FullName)"
+          Write-Host "Using zstd: $($zstd.FullName)"
       - name: Build compiler and tests
         shell: pwsh
         run: ./toolchain/build.ps1 -BuildDir build
