@@ -1168,5 +1168,17 @@ auto shiftedAffineContract = analyze(
         "        case false\n"
         "            return 0\n");
     assert(booleanMatchProvesRequirement.ok());
+    auto narrowIntegerAffineContract = analyze(
+        "fn positive(value i8) -> i8 requires value > 0 and value < 127 ensures result + 1 > 1\n"
+        "    return value\n");
+    assert(narrowIntegerAffineContract.ok());
+    auto narrowIntegerOverflowContract = analyze(
+        "fn positive(value i8) -> i8 requires value > 0 ensures result + 1 > 1\n"
+        "    return value\n");
+    assert(!narrowIntegerOverflowContract.ok());
+    auto narrowIntegerSubtractionContract = analyze(
+        "fn positive(value i8) -> i8 requires value >= 3 ensures result - 2 >= 1\n"
+        "    return value\n");
+    assert(narrowIntegerSubtractionContract.ok());
     return 0;
 }
