@@ -64,7 +64,7 @@ jobs:
           chmod +x llvm.sh
           sudo ./llvm.sh 20
           sudo apt-get install --yes clang-20 llvm-20-dev lld-20
-          echo "SWAN_LLVM_DIR=$(llvm-config-20 --cmakedir)" >> "$GITHUB_ENV"
+          echo "SWAN_LLVM_ROOT=$(llvm-config-20 --prefix)" >> "$GITHUB_ENV"
 
       - name: Install macOS ARM LLVM
         if: matrix.name == 'macos-arm64'
@@ -73,7 +73,7 @@ jobs:
           echo "$(brew --prefix llvm@20)/bin" >> "$GITHUB_PATH"
           llvm_bin="$(brew --prefix llvm@20)/bin"
           export PATH="$llvm_bin:$PATH"
-          echo "SWAN_LLVM_DIR=$(llvm-config --cmakedir)" >> "$GITHUB_ENV"
+          echo "SWAN_LLVM_ROOT=$(brew --prefix llvm@20)" >> "$GITHUB_ENV"
 
       - name: Configure
         shell: bash
@@ -86,7 +86,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX="$PWD/stage" \
             -DCMAKE_C_COMPILER="${{ matrix.c_compiler }}" -DCMAKE_CXX_COMPILER="${{ matrix.cxx_compiler }}" \
-            -DLLVM_DIR="$SWAN_LLVM_DIR" "${version_args[@]}"
+            -DSWAN_LLVM_ROOT="$SWAN_LLVM_ROOT" "${version_args[@]}"
 
       - name: Build and test
         shell: bash
