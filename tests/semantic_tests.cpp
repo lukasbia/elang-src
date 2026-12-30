@@ -1081,5 +1081,21 @@ int main() {
         "fn positive(value int) -> int requires value > 0 ensures result + 1 > 2\n"
         "    return value\n");
     assert(!unprovenAffineContract.ok());
+    auto conjunctionContract = analyze(
+        "fn bounded(value int) -> int requires value > 0 and value < 10 ensures result >= 1 and result <= 9\n"
+        "    return value\n");
+    assert(conjunctionContract.ok());
+    auto conjunctionCallContract = analyze(
+        "fn bounded(value int) -> int requires value > 0 and value < 10 ensures result > 0\n"
+        "    return value\n"
+        "fn caller(value int) -> int requires value > 0 and value < 10\n"
+        "    return bounded(value)\n");
+    assert(conjunctionCallContract.ok());
+    auto missingConjunctContract = analyze(
+        "fn bounded(value int) -> int requires value > 0 and value < 10 ensures result > 0\n"
+        "    return value\n"
+        "fn caller(value int) -> int requires value > 0\n"
+        "    return bounded(value)\n");
+    assert(!missingConjunctContract.ok());
     return 0;
 }

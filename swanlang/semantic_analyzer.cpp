@@ -438,6 +438,20 @@ bool contractComparison(const ast::Expr& expression, ContractComparison& result,
     return false;
 }
 
+void collectConjunctiveContractFacts(
+    const ast::Expr& expression,
+    std::vector<const ast::Expr*>& facts
+) {
+    if (expression.kind == ast::Expr::Kind::Binary &&
+        (expression.value == "and" || expression.value == "&&") &&
+        expression.left && expression.right) {
+        collectConjunctiveContractFacts(*expression.left, facts);
+        collectConjunctiveContractFacts(*expression.right, facts);
+        return;
+    }
+    facts.push_back(&expression);
+}
+
 bool semaProvesContract(
     const ast::Expr& goal,
     const std::vector<std::string>& assumptions,
@@ -446,6 +460,14 @@ bool semaProvesContract(
 ) {
     bool constant = false;
     if (constantContractValue(goal, constant, substitutions)) return constant;
+    if (goal.kind == ast::Expr::Kind::Binary && goal.left && goal.right) {
+        if (goal.value == "and" || goal.value == "&&")
+            return semaProvesContract(*goal.left, assumptions, substitutions, assumptionExpressions) &&
+                   semaProvesContract(*goal.right, assumptions, substitutions, assumptionExpressions);
+        if (goal.value == "or" || goal.value == "||")
+            return semaProvesContract(*goal.left, assumptions, substitutions, assumptionExpressions) ||
+                   semaProvesContract(*goal.right, assumptions, substitutions, assumptionExpressions);
+    }
     const std::string key = contractExpressionKey(goal, substitutions);
     if (std::find(assumptions.begin(), assumptions.end(), key) != assumptions.end()) return true;
 
@@ -459,7 +481,10 @@ bool semaProvesContract(
     const auto addUpper = [&](long long value) {
         if (!hasUpper || value < upper) { upper = value; hasUpper = true; }
     };
-    for (const ast::Expr* assumption : assumptionExpressions) {
+    std::vector<const ast::Expr*> conjunctiveFacts;
+    for (const ast::Expr* assumption : assumptionExpressions)
+        if (assumption) collectConjunctiveContractFacts(*assumption, conjunctiveFacts);
+    for (const ast::Expr* assumption : conjunctiveFacts) {
         if (!assumption) continue;
         ContractComparison fact;
         if (!contractComparison(*assumption, fact, {} ) || fact.subject != target.subject) continue;
