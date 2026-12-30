@@ -1,12 +1,12 @@
-#include "swan/Lexer.hpp"
+#include "elang/Lexer.hpp"
 
 #include <fstream>
 #include <iostream>
 #include <iterator>
 #include <string>
 
-#ifndef SWAN_VERSION
-#define SWAN_VERSION "dev"
+#ifndef ELANG_VERSION
+#define ELANG_VERSION "dev"
 #endif
 
 namespace {
@@ -30,17 +30,17 @@ void printEscaped(const std::string& value) {
 }
 
 void printUsage(std::ostream& output) {
-    output << "e lexer " << SWAN_VERSION << "\n"
+    output << "e lexer " << ELANG_VERSION << "\n"
            << "Tokenize a e source file and print its token stream.\n"
-           << "Usage: swan-lex <source.bac>\n"
-           << "       swan-lex --help\n"
-           << "       swan-lex --version\n";
+           << "Usage: elang-lex <source.bac>\n"
+           << "       elang-lex --help\n"
+           << "       elang-lex --version\n";
 }
 } // namespace
 
 int main(int argc, char** argv) {
     if (argc == 2 && std::string(argv[1]) == "--version") {
-        std::cout << "swan-lex " << SWAN_VERSION << '\n';
+        std::cout << "elang-lex " << ELANG_VERSION << '\n';
         return 0;
     }
     if (argc == 2 && (std::string(argv[1]) == "--help" ||
@@ -53,30 +53,30 @@ int main(int argc, char** argv) {
         return 2;
     }
     if (argv[1][0] == '-') {
-        std::cerr << "swan-lex: unknown option '" << argv[1] << "'\n";
+        std::cerr << "elang-lex: unknown option '" << argv[1] << "'\n";
         printUsage(std::cerr);
         return 2;
     }
 
     std::ifstream input(argv[1], std::ios::binary);
     if (!input) {
-        std::cerr << "swan-lex: cannot open '" << argv[1] << "'\n";
+        std::cerr << "elang-lex: cannot open '" << argv[1] << "'\n";
         return 2;
     }
 
     const std::string source((std::istreambuf_iterator<char>(input)),
                              std::istreambuf_iterator<char>());
     if (input.bad()) {
-        std::cerr << "swan-lex: failed while reading '" << argv[1] << "'\n";
+        std::cerr << "elang-lex: failed while reading '" << argv[1] << "'\n";
         return 2;
     }
 
-    swan::Lexer lexer(source, argv[1]);
-    const swan::LexResult result = lexer.tokenize();
+    elang::Lexer lexer(source, argv[1]);
+    const elang::LexResult result = lexer.tokenize();
 
     for (const auto& token : result.tokens) {
         std::cout << token.location.line << ':' << token.location.column
-                  << "  " << swan::tokenKindName(token.kind);
+                  << "  " << elang::tokenKindName(token.kind);
         if (!token.lexeme.empty()) {
             std::cout << "  ";
             printEscaped(token.lexeme);
