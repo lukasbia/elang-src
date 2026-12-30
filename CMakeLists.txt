@@ -376,16 +376,16 @@ target_compile_options(swan_sil_optimizer PRIVATE -Wall -Wextra -Wpedantic)
 add_library(swan_compiler_pipeline
     swanlang/source_manager_and_module_resolver.cpp
     swanlang/hir.cpp
-    swanlang/Thir.cpp
-    swanlang/THIRoptimizer.cpp
-    swanlang/Mir.cpp
+    swanlang/thir.cpp
+    swanlang/thir_optimizer.cpp
+    swanlang/mir.cpp
     swanlang/cmm_source_pipeline.cpp
     swanlang/cmm_analysis.cpp
     swanlang/cmm_storage_planner.cpp
     swanlang/cmm_operations.cpp
     swanlang/cmm_verifier.cpp
     swanlang/monomorphization.cpp
-    swanlang/LLVMir.cpp
+    swanlang/llvm_ir.cpp
     swanlang/llvm_backend.cpp
     swanlang/linker.cpp
     swanlang/emitter.cpp
