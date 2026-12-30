@@ -217,9 +217,17 @@ std::string contractExpressionKey(
     return key + ")";
 }
 
-bool constantContractValue(\n    const ast::Expr& expression, bool& value,\n    const std::unordered_map<std::string, const ast::Expr*>& substitutions = {}\n) {
+bool constantContractValue(
+    const ast::Expr& expression, bool& value,
+    const std::unordered_map<std::string, const ast::Expr*>& substitutions = {}
+) {
     using K = ast::Expr::Kind;
-    if (expression.kind == K::Identifier) {\n        const auto found = substitutions.find(expression.value);\n        return found != substitutions.end() && found->second &&\n               constantContractValue(*found->second, value);\n    }\n    if (expression.kind == K::Boolean) {
+    if (expression.kind == K::Identifier) {
+        const auto found = substitutions.find(expression.value);
+        return found != substitutions.end() && found->second &&
+               constantContractValue(*found->second, value);
+    }
+    if (expression.kind == K::Boolean) {
         value = expression.value == "true";
         return true;
     }
@@ -233,16 +241,25 @@ bool constantContractValue(\n    const ast::Expr& expression, bool& value,\n    
         return true;
     }
     if (expression.kind != K::Binary || !expression.left || !expression.right) return false;
-    auto integer = [](const ast::Expr& item, long long& result) {
+
+    std::function<bool(const ast::Expr&, long long&)> integer;
+    integer = [&](const ast::Expr& item, long long& result) {
+        if (item.kind == K::Identifier) {
+            const auto found = substitutions.find(item.value);
+            return found != substitutions.end() && found->second &&
+                   integer(*found->second, result);
+        }
+        if (item.kind == K::Group && item.left) return integer(*item.left, result);
         if (item.kind != K::Integer) return false;
         try { result = std::stoll(item.value); return true; }
         catch (...) { return false; }
     };
+
     bool leftBool = false, rightBool = false;
     if ((expression.value == "and" || expression.value == "&&" ||
          expression.value == "or" || expression.value == "||") &&
-        constantContractValue(*expression.left, leftBool) &&
-        constantContractValue(*expression.right, rightBool)) {
+        constantContractValue(*expression.left, leftBool, substitutions) &&
+        constantContractValue(*expression.right, rightBool, substitutions)) {
         value = (expression.value == "and" || expression.value == "&&")
             ? leftBool && rightBool : leftBool || rightBool;
         return true;
