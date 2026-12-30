@@ -1,13 +1,13 @@
-name: e SIL Optimizer
+name: Swan SIL Optimizer
 
 on:
   push:
     branches: ["**"]
     paths:
-      - "elang/src/SIL.cpp"
-      - "elang/include/elang/sil/**"
-      - "elang/include/elang/pipeline/Stage.hpp"
-      - "elang/src/PipelineStage.cpp"
+      - "swan/src/SIL.cpp"
+      - "swan/include/swan/sil/**"
+      - "swan/include/swan/pipeline/Stage.hpp"
+      - "swan/src/PipelineStage.cpp"
       - "tests/sil_optimizer_tests.cpp"
       - "CMakeLists.txt"
       - ".github/workflows/sil-optimizer.yml"
@@ -46,7 +46,7 @@ jobs:
           -DCMAKE_C_COMPILER=clang
           -DCMAKE_CXX_COMPILER=clang++
           -DCMAKE_BUILD_TYPE=Release
-      - name: Build e SIL optimizer and tests
-        run: cmake --build build-sil --target e_sil_optimizer_tests --parallel 2
-      - name: Run e SIL optimizer tests
-        run: ctest --test-dir build-sil -R '^e_sil_optimizer_tests$' --output-on-failure
+      - name: Build Swan SIL optimizer and tests
+        run: cmake --build build-sil --target swan_sil_optimizer_tests --parallel 2
+      - name: Run Swan SIL optimizer tests
+        run: ctest --test-dir build-sil -R '^swan_sil_optimizer_tests$' --output-on-failure
