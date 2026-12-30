@@ -1233,6 +1233,6 @@ Sema also propagates simple affine integer bounds through expressions of the for
 `parameter + constant` and `parameter - constant`, with overflow-safe normalization.
 For example, a precondition `value > 0` proves `result + 1 > 1` when the function
 returns `value`. Conditions from both sides of an `if` are scoped to their respective
-branches; false conditions are normalized through logical negation. This remains a
-limited integer proof fragment, not general symbolic algebra. Sema also splits conjunctions into individual facts and proves a conjunction only when every component is established; a disjunction is accepted only when at least one side is proven.
+branches; false conditions are normalized through logical negation. Conditions from `while` bodies and scalar integer `match` arms are also available as scoped facts. Match-derived facts currently cover integer and Boolean literal patterns only. This remains a
+limited integer proof fragment, not general symbolic algebra. Sema splits conjunctions into individual facts and proves a conjunction only when every component is established; a disjunction is accepted only when at least one side is proven. Sema also splits conjunctions into individual facts and proves a conjunction only when every component is established; a disjunction is accepted only when at least one side is proven.
 
