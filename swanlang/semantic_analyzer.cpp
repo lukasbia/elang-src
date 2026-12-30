@@ -234,10 +234,12 @@ bool constantContractValue(
     }
     if (expression.kind == K::Group && expression.left)
         return constantContractValue(*expression.left, value, substitutions);
-    if (expression.kind == K::Unary && expression.left &&
-        (expression.value == "not" || expression.value == "!")) {
+    if (expression.kind == K::Unary &&
+        (expression.value == "not" || expression.value == "!") &&
+        (expression.right || expression.left)) {
         bool operand = false;
-        if (!constantContractValue(*expression.left, operand, substitutions)) return false;
+        const ast::Expr& unaryOperand = expression.right ? *expression.right : *expression.left;
+        if (!constantContractValue(unaryOperand, operand, substitutions)) return false;
         value = !operand;
         return true;
     }
@@ -313,7 +315,7 @@ std::unique_ptr<ast::Expr> negateContractExpression(const ast::Expr& expression)
     result->kind = ast::Expr::Kind::Unary;
     result->location = expression.location;
     result->value = "not";
-    result->left = cloneContractExpression(expression);
+    result->right = cloneContractExpression(expression);
     return result;
 }
 
@@ -395,8 +397,10 @@ bool contractComparison(const ast::Expr& expression, ContractComparison& result,
     using K = ast::Expr::Kind;
     if (expression.kind == K::Group && expression.left)
         return contractComparison(*expression.left, result, substitutions);
-    if (expression.kind == K::Unary && expression.value == "not" && expression.left) {
-        if (!contractComparison(*expression.left, result, substitutions)) return false;
+    if (expression.kind == K::Unary && expression.value == "not" &&
+        (expression.right || expression.left)) {
+        const ast::Expr& unaryOperand = expression.right ? *expression.right : *expression.left;
+        if (!contractComparison(unaryOperand, result, substitutions)) return false;
         if (result.operation == ">") result.operation = "<=";
         else if (result.operation == ">=") result.operation = "<";
         else if (result.operation == "<") result.operation = ">=";
