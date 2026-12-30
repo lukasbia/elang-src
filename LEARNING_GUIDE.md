@@ -1230,9 +1230,17 @@ The following are not supplied as complete features by the current SwanUI librar
 7. Treat render output as drawing commands, not as a displayed window.
 8. Check the current source and tests when documentation, examples, and compiler behavior differ.
 Sema also propagates simple affine integer bounds through expressions of the form
-`parameter + constant` and `parameter - constant`, with overflow-safe normalization. Sema only uses an affine rewrite when the active interval bounds prove that the operation cannot overflow the subject's declared integer type; otherwise the obligation remains unproven.
-For example, a precondition `value > 0` proves `result + 1 > 1` when the function
-returns `value`. Conditions from both sides of an `if` are scoped to their respective
-branches; false conditions are normalized through logical negation. Conditions from `while` bodies and scalar integer `match` arms are also available as scoped facts. Match-derived facts currently cover integer and Boolean literal patterns only. This remains a
-limited integer proof fragment, not general symbolic algebra. Sema splits conjunctions into individual facts and proves a conjunction only when every component is established; a disjunction is accepted only when at least one side is proven. Sema also splits conjunctions into individual facts and proves a conjunction only when every component is established; a disjunction is accepted only when at least one side is proven.
+`parameter + constant` and `parameter - constant`. It only uses an affine rewrite
+when active interval bounds prove that the operation cannot overflow the subject's
+declared integer type; otherwise the obligation remains unproven. For example,
+`value > 0` together with `value < 9223372036854775807` can prove
+`result + 1 > 1` when the function returns `value`.
 
+Conditions from both sides of an `if` are scoped to their respective branches.
+False conditions are normalized through logical negation. Conditions from `while`
+bodies and scalar integer `match` arms are also available as scoped facts.
+Match-derived facts currently cover integer and Boolean literal patterns only.
+Sema splits conjunctions into individual facts and proves a conjunction only when
+every component is established. A disjunction is accepted only when at least one
+side is proven. This remains a limited integer proof fragment, not general
+symbolic algebra.

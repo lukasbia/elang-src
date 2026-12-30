@@ -1073,7 +1073,7 @@ int main() {
         "fn positive(value int) -> int requires value > 0 and value < 9223372036854775807 ensures result + 1 > 1\n"
         "    return value\n");
     assert(affineIntervalContract.ok());
-        auto unsafeAffineContract = analyze(
+    auto unsafeAffineContract = analyze(
         "fn positive(value int) -> int requires value > 0 ensures result + 1 > 1\n"
         "    return value\n");
     assert(!unsafeAffineContract.ok());
