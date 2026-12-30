@@ -6,9 +6,9 @@ on:
     tags: ["v*"]
     paths:
       - "CMakeLists.txt"
-      - "swan/tools/swan.cpp"
-      - "swan/src/**"
-      - "swan/include/**"
+      - "swanlang/swan.cpp"
+      - "swanlang/**"
+      - "swanlang/include/**"
       - "runtime/**"
       - "tests/**"
       - ".github/workflows/release-external-llvm.yml"
@@ -16,10 +16,10 @@ on:
   pull_request:
     paths:
       - "CMakeLists.txt"
-      - "swan/tools/swan.cpp"
+      - "swanlang/swan.cpp"
       - ".github/workflows/release.yml"
-      - "swan/src/**"
-      - "swan/include/**"
+      - "swanlang/**"
+      - "swanlang/include/**"
       - "runtime/**"
       - "tests/**"
       - ".github/workflows/release-external-llvm.yml"

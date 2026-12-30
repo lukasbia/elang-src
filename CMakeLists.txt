@@ -137,7 +137,7 @@ add_test(NAME swan_runtime_context_tests COMMAND pwsh -NoProfile -File ${CMAKE_C
 set_tests_properties(swan_runtime_context_tests PROPERTIES TIMEOUT 30)
 
 add_library(swan_lexer
-    swan/src/Lexer.cpp
+    swanlang/Lexer.cpp
 )
 target_include_directories(swan_lexer PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/swan/include>
@@ -145,7 +145,7 @@ target_include_directories(swan_lexer PUBLIC
 )
 target_compile_options(swan_lexer PRIVATE -Wall -Wextra -Wpedantic)
 
-add_library(swan_macro_expansion swan/src/MacroExpansion.cpp)
+add_library(swan_macro_expansion swanlang/MacroExpansion.cpp)
 target_include_directories(swan_macro_expansion PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/swan/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
@@ -153,7 +153,7 @@ target_include_directories(swan_macro_expansion PUBLIC
 target_link_libraries(swan_macro_expansion PUBLIC swan_lexer)
 target_compile_options(swan_macro_expansion PRIVATE -Wall -Wextra -Wpedantic)
 
-add_library(swan_parser swan/src/Parser.cpp)
+add_library(swan_parser swanlang/Parser.cpp)
 target_include_directories(swan_parser PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/swan/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
@@ -161,7 +161,7 @@ target_include_directories(swan_parser PUBLIC
 target_link_libraries(swan_parser PUBLIC swan_lexer)
 target_compile_options(swan_parser PRIVATE -Wall -Wextra -Wpedantic)
 
-add_library(swan_semantic swan/src/SemanticAnalyzer.cpp swan/src/TraitResolution.cpp)
+add_library(swan_semantic swanlang/SemanticAnalyzer.cpp swanlang/TraitResolution.cpp)
 target_include_directories(swan_semantic PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/swan/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
@@ -170,7 +170,7 @@ target_link_libraries(swan_semantic PUBLIC swan_parser)
 target_compile_options(swan_semantic PRIVATE -Wall -Wextra -Wpedantic)
 
 add_library(swan_ir
-    swan/src/IR.cpp
+    swanlang/IR.cpp
 )
 
 target_include_directories(swan_ir PUBLIC
@@ -182,7 +182,7 @@ target_link_libraries(swan_ir PUBLIC swan_semantic)
 
 target_compile_options(swan_ir PRIVATE -Wall -Wextra -Wpedantic)
 
-add_library(swan_optimizer swan/src/Optimizer.cpp)
+add_library(swan_optimizer swanlang/Optimizer.cpp)
 target_include_directories(swan_optimizer PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/swan/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
@@ -197,7 +197,7 @@ target_link_libraries(swan_ir_optimizer_tests PRIVATE swan_optimizer)
 target_compile_options(swan_ir_optimizer_tests PRIVATE -UNDEBUG)
 add_test(NAME swan_ir_optimizer_tests COMMAND pwsh -NoProfile -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/run-executable.ps1 -Program $<TARGET_FILE:swan_ir_optimizer_tests>)
 
-add_library(swan_compiler swan/src/Compiler.cpp)
+add_library(swan_compiler swanlang/Compiler.cpp)
 target_include_directories(swan_compiler PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/swan/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
@@ -209,11 +209,11 @@ target_compile_definitions(swan_compiler PRIVATE
     SWAN_INSTALL_STDLIB_DIR="${CMAKE_INSTALL_FULL_DATADIR}/swan/stdlib"
 )
 
-add_executable(swan-lex swan/tools/swan-lex.cpp)
+add_executable(swan-lex swanlang/swan-lex.cpp)
 target_link_libraries(swan-lex PRIVATE swan_lexer)
 target_compile_definitions(swan-lex PRIVATE SWAN_VERSION="${SWAN_VERSION}")
 
-add_executable(swan swan/tools/swan.cpp)
+add_executable(swan swanlang/swan.cpp)
 target_link_libraries(swan PRIVATE swan_compiler)
 target_compile_definitions(swan PRIVATE SWAN_VERSION="${SWAN_VERSION}")
 add_dependencies(swan swan_runtime swan_ui_runtime)
@@ -345,7 +345,7 @@ install(TARGETS swan_ui_runtime swan_lexer swan_macro_expansion swan_parser swan
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
-install(DIRECTORY swan/include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(DIRECTORY swanlang/include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(DIRECTORY runtime/include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(DIRECTORY stdlib/ DESTINATION ${CMAKE_INSTALL_DATADIR}/swan/stdlib)
 install(FILES LICENSE DESTINATION .)
@@ -362,8 +362,8 @@ endif()
 
 # SIL optimizer is independently buildable and testable.
 add_library(swan_sil_optimizer
-    swan/src/SIL.cpp
-    swan/src/PipelineStage.cpp
+    swanlang/SIL.cpp
+    swanlang/PipelineStage.cpp
 )
 target_include_directories(swan_sil_optimizer PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/swan/include>
@@ -374,22 +374,22 @@ target_compile_options(swan_sil_optimizer PRIVATE -Wall -Wextra -Wpedantic)
 # Modular compiler pipeline stages. Each input-bearing API performs the corresponding
 # lowering, analysis, verification, optimization, or backend operation.
 add_library(swan_compiler_pipeline
-    swan/src/SourceManagerAndModuleResolver.cpp
-    swan/src/HIR.cpp
-    swan/src/THIR.cpp
-    swan/src/THIROptimizer.cpp
-    swan/src/MIR.cpp
-    swan/src/CMMSourcePipeline.cpp
-    swan/src/CMMAnalysis.cpp
-    swan/src/CMMStoragePlanner.cpp
-    swan/src/CMMOperations.cpp
-    swan/src/CMMVerifier.cpp
-    swan/src/Monomorphization.cpp
-    swan/src/LLVMIR.cpp
-    swan/src/LLVMBackend.cpp
-    swan/src/Linker.cpp
-    swan/src/Emitter.cpp
-    swan/src/PassManager.cpp
+    swanlang/SourceManagerAndModuleResolver.cpp
+    swanlang/HIR.cpp
+    swanlang/THIR.cpp
+    swanlang/THIROptimizer.cpp
+    swanlang/MIR.cpp
+    swanlang/CMMSourcePipeline.cpp
+    swanlang/CMMAnalysis.cpp
+    swanlang/CMMStoragePlanner.cpp
+    swanlang/CMMOperations.cpp
+    swanlang/CMMVerifier.cpp
+    swanlang/Monomorphization.cpp
+    swanlang/LLVMIR.cpp
+    swanlang/LLVMBackend.cpp
+    swanlang/Linker.cpp
+    swanlang/Emitter.cpp
+    swanlang/PassManager.cpp
 )
 target_include_directories(swan_compiler_pipeline PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/swan/include>

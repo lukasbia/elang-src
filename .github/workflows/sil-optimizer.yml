@@ -4,10 +4,10 @@ on:
   push:
     branches: ["**"]
     paths:
-      - "swan/src/SIL.cpp"
-      - "swan/include/swan/sil/**"
-      - "swan/include/swan/pipeline/Stage.hpp"
-      - "swan/src/PipelineStage.cpp"
+      - "swanlang/SIL.cpp"
+      - "swanlang/include/swan/sil/**"
+      - "swanlang/include/swan/pipeline/Stage.hpp"
+      - "swanlang/PipelineStage.cpp"
       - "tests/sil_optimizer_tests.cpp"
       - "CMakeLists.txt"
       - ".github/workflows/sil-optimizer.yml"
