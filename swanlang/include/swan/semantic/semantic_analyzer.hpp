@@ -68,6 +68,7 @@ private:
     SemanticModel model_;
     // Preconditions of the function currently being analyzed are proof assumptions.
     std::vector<std::string> activeContractAssumptions_;
+    std::vector<const ast::Expr*> activeContractExpressionFacts_;
 
     void predeclare(const ast::Stmt&);
     void analyzeStatements(const std::vector<std::unique_ptr<ast::Stmt>>&);

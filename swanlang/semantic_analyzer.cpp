@@ -342,33 +342,6 @@ bool contractComparison(const ast::Expr& expression, ContractComparison& result,
     return false;
 }
 
-bool intervalProvesContract(
-    const ast::Expr& goal,
-    const std::vector<std::string>& assumptions,
-    const std::unordered_map<std::string, const ast::Expr*>& substitutions
-) {
-    ContractComparison target;
-    if (!contractComparison(goal, target, substitutions)) return false;
-
-    bool hasLower = false, hasUpper = false;
-    long long lower = 0, upper = 0;
-    const auto addLower = [&](long long value) {
-        if (!hasLower || value > lower) { lower = value; hasLower = true; }
-    };
-    const auto addUpper = [&](long long value) {
-        if (!hasUpper || value < upper) { upper = value; hasUpper = true; }
-    };
-
-    for (const std::string& assumption : assumptions) {
-        // Assumptions are stored in canonical form. Parse the original AST
-        // through the caller-independent textual form only when it is exact
-        // would be insufficient, so interval facts are collected separately
-        // by the expression-aware overload below.
-        (void)assumption;
-    }
-    return false;
-}
-
 bool semaProvesContract(
     const ast::Expr& goal,
     const std::vector<std::string>& assumptions,
@@ -1685,7 +1658,7 @@ void SemanticAnalyzer::analyzeCall(const ast::Expr& expression) {
         }
         for (const auto& requirement : target.preconditions) {
             if (requirement &&
-                !semaProvesContract(*requirement, activeContractAssumptions_, substitutions))
+                !semaProvesContract(*requirement, activeContractAssumptions_, substitutions, activeContractExpressionFacts_))
                 report("Sema cannot prove the 'requires' condition for call to '" +
                        callable->name + "'", expression.location);
         }
@@ -1945,9 +1918,11 @@ void SemanticAnalyzer::analyzeLambda(const ast::Expr& expression) {
 }
 
 void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
-    std::vector<const ast::Expr*> activeContractExpressions;
+    
     const auto enclosingContractAssumptions = activeContractAssumptions_;
+    const auto enclosingContractExpressionFacts = activeContractExpressionFacts_;
     activeContractAssumptions_.clear();
+    activeContractExpressionFacts_.clear();
     const auto enclosingLoopDepth = loopDepth_;
     const auto enclosingReturnType = currentReturnType_;
     const auto enclosingAsyncDepth = asyncDepth_;
@@ -2021,7 +1996,7 @@ void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
             report("A 'requires' condition must have type bool, got " + conditionType, condition->location);
         if (stableContractAssumption(*condition, model_)) {
             activeContractAssumptions_.push_back(contractExpressionKey(*condition));
-            activeContractExpressions.push_back(condition.get());
+            activeContractExpressionFacts_.push_back(condition.get());
         }
     }
     analyzeStatements(statement.body);
@@ -2041,7 +2016,7 @@ void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
             for (const ast::Stmt* returned : contractReturns) {
                 std::unordered_map<std::string, const ast::Expr*> substitutions;
                 substitutions.emplace("result", returned->expression.get());
-                if (!semaProvesContract(*condition, activeContractAssumptions_, substitutions, activeContractExpressions))
+                if (!semaProvesContract(*condition, activeContractAssumptions_, substitutions, activeContractExpressionFacts_))
                     report("Sema cannot prove this 'ensures' condition for this return path",
                            condition->location);
             }
@@ -2072,6 +2047,7 @@ void SemanticAnalyzer::analyzeFunction(const ast::Stmt& statement) {
     tryDepth_ = enclosingTryDepth;
     catchDepth_ = enclosingCatchDepth;
     activeContractAssumptions_ = enclosingContractAssumptions;
+    activeContractExpressionFacts_ = enclosingContractExpressionFacts;
 }
 
 void SemanticAnalyzer::analyzeStatement(const ast::Stmt& statement) {
