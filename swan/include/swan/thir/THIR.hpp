@@ -1,8 +1,8 @@
 #pragma once
 
-#include "elang/hir/HIR.hpp"
-#include "elang/semantic/SemanticModel.hpp"
-#include "elang/pipeline/Stage.hpp"
+#include "swan/hir/HIR.hpp"
+#include "swan/semantic/SemanticModel.hpp"
+#include "swan/pipeline/Stage.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-namespace elang::thir {
+namespace swan::thir {
 
 enum class TypeCategory {
     Void, Boolean, Integer, Floating, String, Array, Tuple, Function,
@@ -175,4 +175,4 @@ public:
     // executable function bodies and symbol-table mutation.
     static MonomorphizationPlan collect(const Module& module);
 };
-} // namespace elang::thir
+} // namespace swan::thir

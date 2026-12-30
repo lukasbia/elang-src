@@ -1,10 +1,10 @@
 #pragma once
 
-#include "elang/semantic/SemanticModel.hpp"
+#include "swan/semantic/SemanticModel.hpp"
 #include <string>
 #include <vector>
 
-namespace elang::semantic {
+namespace swan::semantic {
 
 struct TraitResolutionDiagnostic {
     std::string message;
@@ -24,4 +24,4 @@ public:
     static TraitResolutionResult run(const SemanticModel& model);
 };
 
-} // namespace elang::semantic
+} // namespace swan::semantic

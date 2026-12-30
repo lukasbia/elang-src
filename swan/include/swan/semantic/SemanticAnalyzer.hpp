@@ -1,14 +1,14 @@
 #pragma once
 
-#include "elang/parser/AST.hpp"
-#include "elang/parser/Parser.hpp"
-#include "elang/semantic/SemanticModel.hpp"
+#include "swan/parser/AST.hpp"
+#include "swan/parser/Parser.hpp"
+#include "swan/semantic/SemanticModel.hpp"
 #include <cstddef>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
-namespace elang::semantic {
+namespace swan::semantic {
 
 enum class Severity { Warning, Error };
 
@@ -89,4 +89,4 @@ private:
     void bindPattern(const ast::Expr&, const std::string&, bool, bool = false);
 };
 
-} // namespace elang::semantic
+} // namespace swan::semantic

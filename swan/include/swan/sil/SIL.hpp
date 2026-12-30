@@ -1,14 +1,14 @@
 #pragma once
 
-#include "elang/pipeline/Stage.hpp"
-#include "elang/ir/IR.hpp"
-#include "elang/thir/THIR.hpp"
+#include "swan/pipeline/Stage.hpp"
+#include "swan/ir/IR.hpp"
+#include "swan/thir/THIR.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace elang::sil {
+namespace swan::sil {
 using ValueId = std::uint32_t;
 using BlockId = std::uint32_t;
 constexpr ValueId InvalidValue = 0;
@@ -99,4 +99,4 @@ public:
     static pipeline::StageResult applyToIR(const Module& optimized,
                                            ir::Module& target);
 };
-} // namespace elang::sil
+} // namespace swan::sil
